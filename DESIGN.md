@@ -7,7 +7,9 @@ project and contact information available directly through the fixed header.
 ## Chapters
 
 1. **Voxxai** — original Castle portrait, large wordmark, black / red / gold.
-2. **The engineer** — expandable archive with public source links and a compact toolkit.
+2. **The engineer** — voxxai-bot featured card (self-hosted Discord and Twitch bot,
+   private source, CSS diagram instead of a screenshot); expandable archive
+   with public source links and a compact toolkit.
 3. **Uriel** — user-supplied Warframe reference image, ember / orange theme.
    Uriel is the user's main. Explicitly not presented as their own Fashionframe.
 4. **Jinx** — user-supplied Arcane portrait, ink / cyan / magenta, rough drawn
@@ -30,6 +32,8 @@ project and contact information available directly through the fixed header.
   use responsive crops and CSS overlays, not generated replacement characters.
 - `public/gpf-live.webp` and `public/u2-live.webp` are optimised copies of the
   two concert images supplied by the user on 3 Nov 2026.
+- The work card for voxxai-bot uses a CSS diagram, not a screenshot or a
+  public URL. No hostnames, addresses or tokens.
 - No surname or hometown outside the existing privacy notice. No invented
   professional claims, activity statuses or metrics. No Spotify widgets.
 
@@ -48,8 +52,8 @@ project and contact information available directly through the fixed header.
   staggered copy entrances, gentle image settling and a finite ember reveal in the Uriel scene.
 - Chaos defaults off. Its switch adds recurring clipped glitch feedback, moving
   scan bands, click / tap particle bursts, stronger scene colour, the
-  pooled cursor particles, larger reactive name letters and interactive panel tilt.
-  Escape restores the quiet state. Never autoplay audio.
+  pooled cursor particles, larger reactive name letters, interactive panel tilt and an
+  extra voxxai-bot note. Escape restores the quiet state. Never autoplay audio.
 - Reduced motion removes smooth navigation, transitions and all animated
   effects. Scene images and text remain visible. All content stays accessible.
 - Soundtrack choices use real buttons with pressed state and live text updates.

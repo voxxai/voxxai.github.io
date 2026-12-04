@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowUpRight, Github, Mail } from "lucide-react";
 import { projects } from "@/data/projects";
 import { ExperienceNavigation } from "@/components/ExperienceNavigation";
 import { Soundtrack } from "@/components/Soundtrack";
-import { AnimatedName, ChaosSwitch, PortfolioExperience, TiltPanel, Wordmark } from "@/components/PortfolioExperience";
+import { AnimatedName, ChaosSwitch, PortfolioExperience, ProjectNote, TiltPanel, Wordmark } from "@/components/PortfolioExperience";
 
 function ExternalLink({ href, children, className = "" }: { href: string; children: React.ReactNode; className?: string }) {
   return <a href={href} target="_blank" rel="noreferrer" className={className}>{children}<ArrowUpRight aria-hidden="true" size={16} /></a>;
@@ -44,6 +44,28 @@ export default function HomePage() {
         <section className="chapter chapter-work" id="work" aria-labelledby="work-title">
           <div className="chapter-inner">
             <div className="work-heading"><div><p className="chapter-kicker">02 / The engineer</p><GlitchTitle id="work-title">Things I build.</GlitchTitle></div><p>Backends, authentication, automation.<br />And projects I can use myself.</p></div>
+            <TiltPanel className="work-feature">
+              <div className="work-copy">
+                <div className="project-topline"><span>Personal project</span><span className="status-badge">Self-hosted</span></div>
+                <h3>voxxai-bot.</h3>
+                <p>voxxai-bot is the Discord and Twitch bot I run for my stream. It manages Voxxai&apos;s Castle.</p>
+                <p>It runs on a Raspberry Pi 5 at home, in Docker, with PostgreSQL, on Linux. The Pi also hosts a dashboard and a Cloudflare Tunnel.</p>
+                <ul className="tech-list" aria-label="voxxai-bot technologies"><li>Docker</li><li>PostgreSQL</li><li>Linux</li><li>Discord</li><li>Twitch</li><li>Raspberry Pi 5</li></ul>
+                <ProjectNote>The bot manages the server. I still have to show up for the stream.</ProjectNote>
+                <p className="private-source">Self-hosted / Private</p>
+              </div>
+              <figure className="work-visual" aria-hidden="true">
+                <div className="bot-panel">
+                  <div className="bot-panel-body">
+                    <div className="bot-panel-top"><span>Voxxai&apos;s Castle</span><span>Pi 5</span></div>
+                    <p className="bot-panel-name">voxxai-bot</p>
+                    <ul className="bot-lanes"><li>Discord</li><li>Twitch</li><li>Tunnel</li></ul>
+                  </div>
+                  <span className="work-visual-word">CASTLE</span>
+                  <div className="pi-ports"><i /><i /><i /><span>HOME</span></div>
+                </div>
+              </figure>
+            </TiltPanel>
             <details className="work-archive"><summary>Earlier work &amp; my toolkit <span aria-hidden="true">+</span></summary>
               <div className="archive-content">{projects.map(project=><article key={project.name}><div><span>Archived school project / {project.language}</span><h4>{project.displayName}</h4></div><p>{project.description}</p><ExternalLink href={project.html_url} className="text-link">Source</ExternalLink></article>)}
                 <p className="toolkit-copy">My usual tools: Next.js, TypeScript, Laravel, APIs, PostgreSQL, Docker, Linux and Git. I&apos;m also learning Rust.</p>
