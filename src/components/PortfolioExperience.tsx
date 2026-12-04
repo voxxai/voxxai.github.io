@@ -206,3 +206,14 @@ export function TiltPanel({ children, className = "" }: { children: ReactNode; c
     </div>
   );
 }
+
+export function ProjectNote({ children }: { children: ReactNode }) {
+  const { chaos } = useContext(ExperienceContext);
+  return <div className="project-note">
+    <p><span>A note / </span>{children}</p>
+    {chaos ? <details className="project-detail chaos-project-detail">
+      <summary>Since you flipped the switch <span aria-hidden="true">+</span></summary>
+      <p>Yes, the bot is quieter than this page. Different job.</p>
+    </details> : null}
+  </div>;
+}
