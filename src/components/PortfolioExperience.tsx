@@ -135,7 +135,7 @@ export function Wordmark() {
           setFound(true);
           clicks.current.count = 0;
         }
-      }}>voxxai<span className="wordmark-mark">//</span></a>
+      }}>voxxai<span className="wordmark-mark">{"//"}</span></a>
       <span className={`logo-secret${found ? " is-found" : ""}`} role="status">
         {found ? "Yep. Still the same logo." : ""}
       </span>
@@ -205,15 +205,4 @@ export function TiltPanel({ children, className = "" }: { children: ReactNode; c
       {children}
     </div>
   );
-}
-
-export function ProjectNote({ children }: { children: ReactNode }) {
-  const { chaos } = useContext(ExperienceContext);
-  return <div className="project-note">
-    <p><span>A note / </span>{children}</p>
-    {chaos ? <details className="project-detail chaos-project-detail">
-      <summary>Since you flipped the switch <span aria-hidden="true">+</span></summary>
-      <p>Yes, the habit tracker is calmer than this portfolio. Different job.</p>
-    </details> : null}
-  </div>;
 }
