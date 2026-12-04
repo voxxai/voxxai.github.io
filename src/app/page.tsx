@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowUpRight, Github, Mail } from "lucide-react";
 import { projects } from "@/data/projects";
 import { ExperienceNavigation } from "@/components/ExperienceNavigation";
 import { Soundtrack } from "@/components/Soundtrack";
-import { AnimatedName, ChaosSwitch, PortfolioExperience, ProjectNote, TiltPanel, Wordmark } from "@/components/PortfolioExperience";
+import { AnimatedName, ChaosSwitch, PortfolioExperience, TiltPanel, Wordmark } from "@/components/PortfolioExperience";
 
 function ExternalLink({ href, children, className = "" }: { href: string; children: React.ReactNode; className?: string }) {
   return <a href={href} target="_blank" rel="noreferrer" className={className}>{children}<ArrowUpRight aria-hidden="true" size={16} /></a>;
@@ -44,18 +44,6 @@ export default function HomePage() {
         <section className="chapter chapter-work" id="work" aria-labelledby="work-title">
           <div className="chapter-inner">
             <div className="work-heading"><div><p className="chapter-kicker">02 / The engineer</p><GlitchTitle id="work-title">Things I build.</GlitchTitle></div><p>Backends, authentication, automation.<br />And projects I can use myself.</p></div>
-            <TiltPanel className="work-feature">
-              <div className="work-copy">
-                <div className="project-topline"><span>Personal project</span><span className="status-badge">In development</span></div>
-                <h3>LifeQuest.</h3>
-                <p>I wanted a place to track habits, walks and health data. That became LifeQuest: a habit tracker I&apos;m building for web and mobile.</p>
-                <p>It&apos;s an early MVP, with personal habits, goals, progress logging and an installable PWA.</p>
-                <ul className="tech-list" aria-label="LifeQuest technologies"><li>Next.js</li><li>TypeScript</li><li>Supabase</li><li>PWA</li></ul>
-                <ProjectNote>I&apos;m building the tracker. Still have to do the walking myself.</ProjectNote>
-                <p className="private-source">Private source for now.</p>
-              </div>
-              <figure className="work-screenshot"><a href="/lifequest-desktop.webp" target="_blank" rel="noreferrer" aria-label="Open full LifeQuest screenshot in a new tab"><Image src="/lifequest-desktop.webp" alt="LifeQuest development dashboard with habit tracking and an empty health log" width={1440} height={900} sizes="(max-width:900px) 90vw, 55vw" /><span>Development build <ArrowUpRight size={14} aria-hidden="true" /></span></a></figure>
-            </TiltPanel>
             <details className="work-archive"><summary>Earlier work &amp; my toolkit <span aria-hidden="true">+</span></summary>
               <div className="archive-content">{projects.map(project=><article key={project.name}><div><span>Archived school project / {project.language}</span><h4>{project.displayName}</h4></div><p>{project.description}</p><ExternalLink href={project.html_url} className="text-link">Source</ExternalLink></article>)}
                 <p className="toolkit-copy">My usual tools: Next.js, TypeScript, Laravel, APIs, PostgreSQL, Docker, Linux and Git. I&apos;m also learning Rust.</p>
