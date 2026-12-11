@@ -1,7 +1,7 @@
 # VOX / Voxxai — Brand System
 
 Private shorthand for stream + software surfaces owned by **Voxxai** (Dutch, 18+).
-Twitch login/URL remains `twitch.tv/voxxxiee` until Twitch rename is possible (~2 months).
+Twitch login/URL is `https://www.twitch.tv/voxxaii` (login `voxxaii`), renamed from `voxxxiee` on 11 December 2026.
 
 ## Identity
 
@@ -10,7 +10,7 @@ Twitch login/URL remains `twitch.tv/voxxxiee` until Twitch rename is possible (~
 | Public brand | **Voxxai** / **VOX** |
 | Short mark | **VOX** |
 | Stream world | **the Castle** / **Het Kasteel** |
-| Twitch handle (temporary) | `voxxxiee` — display as Voxxai, link as voxxxiee |
+| Twitch handle | `voxxaii` — display as Voxxai, link as `https://www.twitch.tv/voxxaii` |
 | Bot | `voxxaibot` |
 | Domains | `voxxai.dev`, `linktree.voxxai.dev` |
 
@@ -56,14 +56,14 @@ Discord embed color integer: `0xff1f3d`.
 |---|---|
 | GitHub profile | Voxxai name, VOX-colored stats cards, link to this doc |
 | voxxai.dev | CSS tokens above, themeColor ink, favicon from `public/favicon.svg` |
-| linktree | Same tokens; Twitch tile keeps `twitch.tv/voxxxiee` |
-| Discord live | Title/content **Voxxai**; button URL from Twitch login |
-| OBS overlays | Tag `VOXXAI · the Castle`; URL panel shows real Twitch login |
-| Twitch chat texts | Castle voice; socials URL stays voxxxiee until rename |
+| linktree | Same tokens; Twitch tile uses `https://www.twitch.tv/voxxaii` |
+| Discord live | Title/content **Voxxai**; button URL `https://www.twitch.tv/voxxaii` |
+| OBS overlays | Tag `VOXXAI · the Castle`; URL panel shows `https://www.twitch.tv/voxxaii` |
+| Twitch chat texts | Castle voice; socials URL is `https://www.twitch.tv/voxxaii` |
 
 ## After Twitch rename
 
-Replace remaining `voxxxiee` **URLs/handles** with `voxxai` everywhere (socials, overlays, OAuth copy, linktree Twitch tile). Display brand stays Voxxai.
+Completed on 11 December 2026. Twitch login is `voxxaii` (`https://www.twitch.tv/voxxaii`), formerly `voxxxiee`. Use that login for Twitch URLs and handles (overlays, OAuth copy, linktree Twitch tile). Display brand stays Voxxai.
 
 ## Portfolio experience
 
