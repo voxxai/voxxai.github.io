@@ -15,6 +15,7 @@ export type CastleEvent = {
   title: string;
   detail: string;
   at: string;
+  minutesAgo: number;
 };
 
 export type CastleContainer = {
@@ -53,11 +54,11 @@ export const TRACKS: CastleTrack[] = [
 ];
 
 export const INITIAL_EVENTS: CastleEvent[] = [
-  { id: "e1", source: "twitch", title: "Nieuwe ridders", detail: "nachtwacht_nl followed the Castle.", at: "21:14" },
-  { id: "e2", source: "twitch", title: "Kasteelmunt", detail: "Channel point: overlay flash redeemed.", at: "21:09" },
-  { id: "e3", source: "twitch", title: "Song request", detail: "1527 — Sefa queued from chat.", at: "21:02" },
-  { id: "e4", source: "discord", title: "Status check", detail: "voxxaibot reported Castle systems nominal.", at: "20:58" },
-  { id: "e5", source: "system", title: "Auto-deploy", detail: "Pi pull succeeded. Containers stayed healthy.", at: "20:41" },
+  { id: "e1", source: "twitch", title: "Nieuwe ridders", detail: "nachtwacht_nl followed the Castle.", at: "21:14", minutesAgo: 4 },
+  { id: "e2", source: "twitch", title: "Kasteelmunt", detail: "Channel point: overlay flash redeemed.", at: "21:09", minutesAgo: 9 },
+  { id: "e3", source: "twitch", title: "Song request", detail: "1527 — Sefa queued from chat.", at: "21:02", minutesAgo: 16 },
+  { id: "e4", source: "discord", title: "Status check", detail: "voxxaibot reported Castle systems nominal.", at: "20:58", minutesAgo: 20 },
+  { id: "e5", source: "system", title: "Auto-deploy", detail: "Pi pull succeeded. Containers stayed healthy.", at: "20:41", minutesAgo: 37 },
 ];
 
 export const PI_METRICS = {
@@ -82,16 +83,24 @@ export function nowStamp(): string {
   return new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
+export function relativeStamp(minutesAgo: number): string {
+  if (minutesAgo <= 0) return "zojuist";
+  if (minutesAgo === 1) return "1 min geleden";
+  if (minutesAgo < 60) return `${minutesAgo} min geleden`;
+  const hours = Math.floor(minutesAgo / 60);
+  return hours === 1 ? "1 uur geleden" : `${hours} uur geleden`;
+}
+
 export function eventFilterLabel(filter: EventFilter): string {
   switch (filter) {
     case "all":
-      return "All";
+      return "Alles";
     case "twitch":
       return "Twitch";
     case "discord":
       return "Discord";
     case "system":
-      return "System";
+      return "Systeem";
     default: {
       const exhaustive: never = filter;
       return exhaustive;
@@ -102,9 +111,9 @@ export function eventFilterLabel(filter: EventFilter): string {
 export function containerFilterLabel(filter: ContainerFilter): string {
   switch (filter) {
     case "all":
-      return "All";
+      return "Alles";
     case "running":
-      return "Running";
+      return "Actief";
     case "idle":
       return "Idle";
     default: {
@@ -121,7 +130,7 @@ export function sourceLabel(source: EventSource): string {
     case "discord":
       return "Discord";
     case "system":
-      return "System";
+      return "Systeem";
     default: {
       const exhaustive: never = source;
       return exhaustive;
@@ -132,7 +141,7 @@ export function sourceLabel(source: EventSource): string {
 export function healthLabel(health: ContainerHealth): string {
   switch (health) {
     case "running":
-      return "Running";
+      return "Actief";
     case "idle":
       return "Idle";
     default: {
