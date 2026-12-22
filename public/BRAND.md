@@ -33,8 +33,8 @@ Discord embed color integer: `0xff1f3d`.
 
 ## Typography
 
-- Display / wordmarks: **Orbitron** (site), heavy geometric sans elsewhere
-- UI / body: **Chakra Petch** or system UI sans
+- Display / wordmarks: **Plus Jakarta Sans** on voxxai.dev, heavy geometric sans elsewhere
+- UI / body: **Plus Jakarta Sans**; badges and tags use **JetBrains Mono**
 - Tone: short, castle-metaphor, Dutch-first for stream chat; EN ok for portfolio
 
 ## Voice
@@ -48,7 +48,7 @@ Discord embed color integer: `0xff1f3d`.
 - Primary avatar: hooded blond OC (castle portrait / `voxxai-pfp`)
 - Prefer square pfp + wide banner in Castle red/gold on ink
 - Wordmark: lowercase `voxxai` with accent slash `//` or `/LINKS`
-- Favicon: ink ground (`#0a0a0d`) and the VOX wordmark V. White fill with horizontal scanlines, a red glitch offset (`#ff1f3d`) on the left edge, and a cyan glitch offset (`#45d4e8`) on the right edge. Source: `public/favicon.svg`
+- Favicon: ink ground (`#0a0a0d`) and the VOX wordmark V. White fill with a Castle red offset (`#ff1f3d`) and a gold offset (`#e8b84a`). Source: `public/favicon.svg`
 
 ## Surface checklist
 
@@ -67,9 +67,8 @@ Completed on 11 December 2026. Twitch login is `voxxaii` (`https://www.twitch.tv
 
 ## Portfolio experience
 
-The portfolio presents six chapters: Voxxai, engineering, Uriel, Jinx / Arcane,
-music, and the person behind the brand. Castle red / gold remains the core.
-User-requested Uriel orange / ember and Jinx cyan / magenta accents are scoped
-to their chapters, including matching navigation accents. These scenes express
-Gilian's interests; Vox remains the original character and brand face. Uriel's
-reference artwork is not labelled as Gilian's own Fashionframe.
+The portfolio presents six sections: Voxxai, engineering, Uriel, Jinx / Arcane,
+music, and the person behind the brand. Castle red / gold remains the only
+accent system. These scenes express Gilian's interests; Vox remains the original
+character and brand face. Uriel's reference artwork is not labelled as Gilian's
+own Fashionframe.
