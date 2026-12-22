@@ -2,21 +2,20 @@
 
 Voxxai / VOX is the shared identity behind Gilian's software projects, stream,
 gaming and music. The live site is a scrollable personal portfolio with the
-approved V3 modern dark + red/gold interactive system.
+approved V3 modern dark + red/gold interactive system and a full NL / EN switch.
 
 ## Sections
 
-1. **Voxxai** — original Castle portrait, scramble headline, magnetic CTAs.
-2. **The engineer** — voxxai-bot featured card, archived Project C and Learning
-   Django, toolkit from the existing skills list. Project cards open a detail dialog.
-3. **Uriel** — user-supplied Warframe reference image. Uriel is the user's main.
-   Explicitly not presented as their own Fashionframe.
-4. **Jinx** — user-supplied Arcane portrait. Jinx remains a favourite. Vox is a
-   separate OC.
-5. **The soundtrack** — interactive hardcore / uptempo (default) and U2 themes.
-   User-supplied GPF and U2 concert photos switch with the selection. No listening widget.
-6. **Behind Voxxai** — Computer Science graduation in 2026, current role at
-   Spaux, home Pi / Discord / Twitch bots, signature and contact.
+1. **Hero** — Gilian / Voxxai, Software Engineer & Twitch Streamer, OC portrait,
+   CTAs to projects, Twitch and contact.
+2. **Projects** — voxxai-bot and the Pi 5 stack, plus Castle overlays and the
+   public Linktree. Cards open a detail dialog. Archived school projects are gone.
+3. **Stream & socials** — Twitch `voxxaii`, confirmed socials, and a 4-day
+   schedule. Times are guidelines. No weekly hour total and no countdown.
+4. **Off the clock** — one bento row for Uriel / Warframe, Jinx / Arcane, and
+   hardcore & uptempo.
+5. **About & contact** — Computer Science graduation in 2026, Spaux, stack pills,
+   email and GitHub.
 
 ## Brand and image rules
 
@@ -24,21 +23,22 @@ approved V3 modern dark + red/gold interactive system.
   muted `#a1a8b8`, Castle red `#ff1f3d`, red deep `#b0001c`, gold `#e8b84a`,
   ember `#ff5a6e`.
 - Typography: Plus Jakarta Sans for UI, JetBrains Mono for badges and tags.
-- `public/uriel-reference.webp` and `public/jinx-arcane.webp` stay the original
-  user-supplied scenes.
-- `public/gpf-live.webp` and `public/u2-live.webp` stay the original concert images.
-- The work card for voxxai-bot uses a CSS panel, not a screenshot or a public URL.
+- Existing artwork stays: castle portrait, Uriel, Jinx, GPF.
 - No surname or hometown outside the existing privacy notice. No invented
   professional claims, activity statuses or metrics. No Spotify widgets.
 - Confirmed socials: GitHub `voxxai`, Twitch `voxxaii`, Instagram `voxxai`,
-  TikTok `Voxxai`, X `Voxxxiee_`.
+  TikTok `voxxai`, X `Voxxxiee_`.
+- Public project links only: Linktree at `https://linktree.voxxai.dev`.
+  `lifequest` has no public repo. `het-laatste-leven` has no public repo or
+  working live URL, so it is not listed.
 
-## Navigation and motion
+## Navigation and language
 
 - The page scrolls normally. A floating dock tracks the active section.
+- SSR defaults to English. On the client, `nl*` browser language selects Dutch
+  unless `localStorage` already stores a manual NL / EN pick.
 - Motion includes tilt, border beam, aurora, embers, scramble text, magnetic
-  controls, click sparks, filter pills and section reveals.
+  controls, click sparks and section reveals.
 - A Pause motion control stops persistent backdrop animation. Reduced motion
   removes spatial effects and keeps all content visible.
-- Soundtrack choices use real buttons with pressed state and live text updates.
 - Five quick wordmark clicks retain the small easter egg and normal top anchor.

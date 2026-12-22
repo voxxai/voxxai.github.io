@@ -320,9 +320,11 @@ export function Segmented<T extends string>({
 export function MagnifyDock({
   items,
   active,
+  label,
 }: {
   items: { id: string; label: string; href: string }[];
   active: string;
+  label: string;
 }) {
   const reduce = useReducedMotion();
   const mouseX = useMotionValue(9999);
@@ -330,7 +332,7 @@ export function MagnifyDock({
   return (
     <nav
       className="vx-dock"
-      aria-label="Section navigation"
+      aria-label={label}
       onMouseMove={(event) => mouseX.set(event.clientX)}
       onMouseLeave={() => mouseX.set(9999)}
     >

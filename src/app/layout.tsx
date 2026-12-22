@@ -18,11 +18,11 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "voxxai — Software Engineer",
+    default: "voxxai — Software Engineer & Twitch Streamer",
     template: "%s | voxxai",
   },
   description:
-    "Portfolio of Gilian (voxxai), a software engineer building web apps, APIs and product systems.",
+    "Portfolio of Gilian (voxxai), a software engineer and Twitch streamer.",
   keywords: [
     "voxxai",
     "Full-Stack Developer",
@@ -38,16 +38,16 @@ export const metadata: Metadata = {
   authors: [{ name: "voxxai" }],
   creator: "voxxai",
   openGraph: {
-    title: "voxxai — Software Engineer",
-    description: "Gilian builds web apps, APIs and product systems.",
+    title: "voxxai — Software Engineer & Twitch Streamer",
+    description: "Gilian builds software and streams as Voxxai.",
     type: "website",
     locale: "en_US",
     siteName: "voxxai Portfolio",
   },
   twitter: {
     card: "summary",
-    title: "voxxai — Software Engineer",
-    description: "Gilian builds web apps, APIs and product systems.",
+    title: "voxxai — Software Engineer & Twitch Streamer",
+    description: "Gilian builds software and streams as Voxxai.",
   },
   icons: {
     icon: [
