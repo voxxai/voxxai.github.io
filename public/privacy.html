@@ -16,9 +16,10 @@
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
     body { margin: 0; background: #0a0a0d; color: #f5f6fb; font: 1rem/1.75 "Segoe UI", Arial, Helvetica, sans-serif; }
-    main, header, footer { width: min(100% - 40px, 760px); margin: auto; }
+    main, header, footer { width: min(100% - 40px, 760px); margin-inline: auto; }
     header { padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
-    header a { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+    header a { display: inline-flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 44px; text-decoration: none; line-height: 1; }
+    header img { display: block; flex: none; }
     main { padding: 40px 0 64px; }
     h1 { font-size: clamp(2rem, 7vw, 3.5rem); line-height: 1.12; letter-spacing: -.04em; }
     h2 { font-size: 1.3rem; margin: 36px 0 12px; }
@@ -27,6 +28,7 @@
     a:hover { color: #ff1f3d; }
     .meta { color: #a1a8b8; font-size: .9rem; }
     footer { padding: 24px 0; border-top: 1px solid rgba(255,255,255,.12); }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; }
     li { margin-bottom: 8px; }
   </style>
 </head>

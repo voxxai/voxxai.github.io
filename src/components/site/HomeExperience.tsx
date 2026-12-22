@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { ArrowDownRight, ArrowUpRight, Copy, Github, Mail } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Copy, Github, Mail, X } from "lucide-react";
 import { locales } from "@/data/i18n";
 import { sectionIds, type SectionId } from "@/data/sections";
 import { contactEmail, socials, twitchUrl } from "@/data/socials";
@@ -207,12 +207,13 @@ function HomePageContent({ year }: { year: number }) {
             <TiltHero className="vx-hero-card">
               <BeamBorder>
                 <div className="vx-portrait">
-                  <Image
+                    <Image
                     src="/castle-portrait.webp"
                     alt={t.portraitAlt}
                     fill
                     priority
-                    sizes="(max-width:760px) 90vw, 42vw"
+                    sizes="(max-width:760px) 70vw, 42vw"
+                    className="vx-portrait-image"
                   />
                   <span className="vx-portrait-tag">{t.portraitTag}</span>
                 </div>
@@ -269,7 +270,7 @@ function HomePageContent({ year }: { year: number }) {
                   >
                     <form method="dialog">
                       <button type="submit" className="vx-dialog-close" aria-label={t.closeProject} autoFocus>
-                        {t.close}
+                        <X size={16} aria-hidden="true" />
                       </button>
                     </form>
                     <p className="vx-kicker">{detail.kicker}</p>
@@ -305,7 +306,7 @@ function HomePageContent({ year }: { year: number }) {
               <p>{t.streamLead}</p>
             </Reveal>
             <div className="vx-stream-grid">
-              <SpotlightCard labelledBy="twitch-card-title">
+              <SpotlightCard className="vx-stream-card" labelledBy="twitch-card-title">
                 <p className="vx-card-kicker">voxxaii</p>
                 <h3 id="twitch-card-title">{t.twitchCardTitle}</h3>
                 <p>{t.twitchCardLead}</p>
@@ -313,7 +314,7 @@ function HomePageContent({ year }: { year: number }) {
                   {t.watchTwitch} <ArrowUpRight size={16} aria-hidden="true" />
                 </MagneticLink>
               </SpotlightCard>
-              <SpotlightCard labelledBy="schedule-title">
+              <SpotlightCard className="vx-stream-card" labelledBy="schedule-title">
                 <p className="vx-card-kicker">{t.scheduleDays}</p>
                 <h3 id="schedule-title">{t.scheduleTitle}</h3>
                 <ul className="vx-schedule">

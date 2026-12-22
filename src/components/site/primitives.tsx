@@ -330,16 +330,18 @@ export function MagnifyDock({
   const mouseX = useMotionValue(9999);
 
   return (
-    <nav
-      className="vx-dock"
-      aria-label={label}
-      onMouseMove={(event) => mouseX.set(event.clientX)}
-      onMouseLeave={() => mouseX.set(9999)}
-    >
-      {items.map((item) => (
-        <DockLink key={item.id} item={item} active={active === item.id} mouseX={mouseX} reduce={Boolean(reduce)} />
-      ))}
-    </nav>
+    <div className="vx-dock-wrap">
+      <nav
+        className="vx-dock"
+        aria-label={label}
+        onMouseMove={(event) => mouseX.set(event.clientX)}
+        onMouseLeave={() => mouseX.set(9999)}
+      >
+        {items.map((item) => (
+          <DockLink key={item.id} item={item} active={active === item.id} mouseX={mouseX} reduce={Boolean(reduce)} />
+        ))}
+      </nav>
+    </div>
   );
 }
 
