@@ -1,55 +1,81 @@
 "use client";
 
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type MouseEvent,
-  type PointerEvent,
-  type ReactNode,
-} from "react";
-import {
-  AnimatePresence,
-  LayoutGroup,
-  motion,
-  useReducedMotion,
-} from "motion/react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import {
   Activity,
+  Boxes,
+  Command,
+  LayoutDashboard,
   MessageSquare,
+  Music2,
   Pause,
   Play,
   Radio,
-  RefreshCw,
+  Shield,
   SkipBack,
   SkipForward,
   Volume2,
+  X,
 } from "lucide-react";
 import {
   CONTAINER_FILTERS,
+  CPU_SPARK,
+  DASH_VIEWS,
   EVENT_FILTERS,
   INITIAL_CONTAINERS,
   INITIAL_EVENTS,
+  INITIAL_REQUESTS,
+  INITIAL_RULES,
+  MOD_ACTIONS,
+  NET_SPARK,
   PI_METRICS,
+  RAM_SPARK,
   SCENES,
   TRACKS,
   containerFilterLabel,
   eventFilterLabel,
   formatClock,
   healthLabel,
+  modActionLabel,
   nowStamp,
   relativeStamp,
+  requestStatusLabel,
   sourceLabel,
+  trackById,
+  viewLabel,
+  type CastleContainer,
   type CastleEvent,
   type ContainerFilter,
+  type DashView,
   type EventFilter,
   type EventSource,
+  type IslandPayload,
+  type LibSource,
+  type ModAction,
   type SceneName,
+  type SongRequest,
 } from "@/data/dashboard-preview";
+import {
+  BeamBorder,
+  ClickSparks,
+  EmberField,
+  InspectorBadge,
+  MagneticButton,
+  MagnifyDock,
+  Odometer,
+  PulseDot,
+  SPRING,
+  ScrambleText,
+  Segmented,
+  ShinyText,
+  Sparkline,
+  SpotlightCard,
+  SpringSwitch,
+  TiltHero,
+  Tooltip,
+} from "./primitives";
 import "./dashboard.css";
-
-const SPRING = { type: "spring" as const, stiffness: 420, damping: 34 };
 
 function pushEvent(events: CastleEvent[], next: Omit<CastleEvent, "id" | "at" | "minutesAgo">): CastleEvent[] {
   return [{ ...next, id: `evt-${Date.now()}-${events.length}`, at: nowStamp(), minutesAgo: 0 }, ...events].slice(0, 40);
@@ -70,136 +96,62 @@ function sourceIcon(source: EventSource) {
   }
 }
 
-function SpotlightCard({
-  children,
-  className = "",
-  labelledBy,
-}: {
-  children: ReactNode;
-  className?: string;
-  labelledBy: string;
-}) {
-  const ref = useRef<HTMLElement>(null);
-
-  function onMove(event: MouseEvent<HTMLElement>) {
-    const node = ref.current;
-    if (!node) return;
-    const rect = node.getBoundingClientRect();
-    node.style.setProperty("--spot-x", `${event.clientX - rect.left}px`);
-    node.style.setProperty("--spot-y", `${event.clientY - rect.top}px`);
+function viewIcon(view: DashView) {
+  switch (view) {
+    case "overzicht":
+      return <LayoutDashboard size={18} aria-hidden="true" />;
+    case "containers":
+      return <Boxes size={18} aria-hidden="true" />;
+    case "twitch":
+      return <Radio size={18} aria-hidden="true" />;
+    case "songs":
+      return <Music2 size={18} aria-hidden="true" />;
+    case "moderatie":
+      return <Shield size={18} aria-hidden="true" />;
+    default: {
+      const exhaustive: never = view;
+      return exhaustive;
+    }
   }
-
-  return (
-    <section ref={ref} className={`cd-card ${className}`} aria-labelledby={labelledBy} onMouseMove={onMove}>
-      <span className="cd-card-spotlight" aria-hidden="true" />
-      <span className="cd-card-border" aria-hidden="true" />
-      <div className="cd-card-body">{children}</div>
-    </section>
-  );
 }
 
-function RippleButton({
-  children,
-  className = "",
-  onClick,
-  pressed,
-  label,
-  disabled,
-}: {
-  children: ReactNode;
-  className?: string;
-  onClick: () => void;
-  pressed?: boolean;
-  label?: string;
-  disabled?: boolean;
-}) {
-  const reduce = useReducedMotion();
-  const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
-
-  function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
-    if (reduce) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const id = Date.now();
-    setRipples((current) => [...current, { id, x: event.clientX - rect.left, y: event.clientY - rect.top }]);
-    window.setTimeout(() => {
-      setRipples((current) => current.filter((item) => item.id !== id));
-    }, 520);
-  }
-
-  return (
-    <motion.button
-      type="button"
-      className={className}
-      aria-pressed={pressed}
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      onPointerDown={handlePointerDown}
-      whileTap={reduce ? undefined : { scale: 0.97 }}
-    >
-      {children}
-      {ripples.map((ripple) => (
-        <span
-          key={ripple.id}
-          className="cd-ripple"
-          style={{ left: ripple.x - 8, top: ripple.y - 8, width: 16, height: 16 }}
-        />
-      ))}
-    </motion.button>
-  );
-}
-
-function MetricRing({ value, label, display }: { value: number; label: string; display: string }) {
-  const reduce = useReducedMotion();
-  const radius = 30;
-  const circ = 2 * Math.PI * radius;
-  const offset = circ - (Math.min(100, Math.max(0, value)) / 100) * circ;
-
-  return (
-    <article className="cd-metric">
-      <div className="cd-ring" aria-hidden="true">
-        <svg viewBox="0 0 74 74">
-          <circle className="track" cx="37" cy="37" r={radius} />
-          <motion.circle
-            className="value"
-            cx="37"
-            cy="37"
-            r={radius}
-            strokeDasharray={circ}
-            initial={reduce ? { strokeDashoffset: offset } : { strokeDashoffset: circ }}
-            animate={{ strokeDashoffset: offset }}
-            transition={reduce ? { duration: 0 } : { duration: 0.9, ease: "easeOut" }}
-          />
-        </svg>
-      </div>
-      <span>{label}</span>
-      <strong>{display}</strong>
-    </article>
-  );
+function bumpSpark(values: number[], next: number): number[] {
+  return [...values.slice(1), next];
 }
 
 export function CastleDashboard() {
   const reduce = useReducedMotion();
+  const [view, setView] = useState<DashView>("overzicht");
+  const [inspector, setInspector] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
   const [isLive, setIsLive] = useState(true);
   const [scene, setScene] = useState<SceneName>("Main");
   const [micMuted, setMicMuted] = useState(false);
   const [queuePaused, setQueuePaused] = useState(false);
-  const [alertOpen, setAlertOpen] = useState(false);
+  const [eventSubLive, setEventSubLive] = useState(true);
   const [containerFilter, setContainerFilter] = useState<ContainerFilter>("all");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-  const [lastRefresh, setLastRefresh] = useState("zojuist");
   const [eventFilter, setEventFilter] = useState<EventFilter>("all");
   const [events, setEvents] = useState<CastleEvent[]>(INITIAL_EVENTS);
+  const [requests, setRequests] = useState<SongRequest[]>(INITIAL_REQUESTS);
+  const [rules, setRules] = useState(INITIAL_RULES);
   const [trackIndex, setTrackIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(42);
   const [volume, setVolume] = useState(72);
+  const [viewers, setViewers] = useState<number>(PI_METRICS.viewers);
+  const [cpu, setCpu] = useState<number>(PI_METRICS.cpuPercent);
+  const [ram, setRam] = useState<number>(PI_METRICS.ramUsed);
+  const [kasteelmunt, setKasteelmunt] = useState<number>(PI_METRICS.kasteelmunt);
+  const [alerts, setAlerts] = useState<number>(PI_METRICS.alerts);
+  const [cpuSpark, setCpuSpark] = useState<number[]>([...CPU_SPARK]);
+  const [ramSpark, setRamSpark] = useState<number[]>([...RAM_SPARK]);
+  const [netSpark, setNetSpark] = useState<number[]>([...NET_SPARK]);
+  const [island, setIsland] = useState<IslandPayload | null>(null);
+  const [islandOpen, setIslandOpen] = useState(false);
+  const [detail, setDetail] = useState<CastleContainer | CastleEvent | null>(null);
 
   const track = TRACKS[trackIndex];
-  const ramPercent = Math.round((PI_METRICS.ramUsed / PI_METRICS.ramTotal) * 100);
-  const tempPercent = Math.min(100, Math.round((PI_METRICS.cpuTemp / 80) * 100));
-
   const visibleContainers = useMemo(() => {
     if (containerFilter === "all") return INITIAL_CONTAINERS;
     return INITIAL_CONTAINERS.filter((item) => item.health === containerFilter);
@@ -209,6 +161,96 @@ export function CastleDashboard() {
     if (eventFilter === "all") return events;
     return events.filter((item) => item.source === eventFilter);
   }, [eventFilter, events]);
+
+  const fireIsland = useCallback((payload: IslandPayload) => {
+    setIsland(payload);
+    setIslandOpen(true);
+  }, []);
+
+  const toggleLive = useCallback(() => {
+    const next = !isLive;
+    setIsLive(next);
+    setEvents((eventsNow) =>
+      pushEvent(eventsNow, {
+        source: "twitch",
+        title: next ? "De poort is open" : "De poort is dicht",
+        detail: next ? "Stream preview staat op LIVE." : "Stream preview staat op OFFLINE.",
+      }),
+    );
+  }, [isLive]);
+
+  const simulate = useCallback(
+    (kind: "ridder" | "munt" | "song" | "cpu") => {
+      switch (kind) {
+        case "ridder":
+          setAlerts((count) => count + 1);
+          setEvents((current) =>
+            pushEvent(current, {
+              source: "twitch",
+              title: "Nieuwe ridder",
+              detail: "emberlane is het kasteel binnengekomen.",
+            }),
+          );
+          fireIsland({ kicker: "Twitch", title: "Nieuwe ridder", detail: "emberlane volgt voxxaii." });
+          return;
+        case "munt":
+          setKasteelmunt((value) => value + 250);
+          setEvents((current) =>
+            pushEvent(current, {
+              source: "twitch",
+              title: "Kasteelmunt",
+              detail: "kasteelwacht redeemed overlay flash.",
+            }),
+          );
+          fireIsland({ kicker: "Kasteelmunt", title: "+250", detail: "Channel point redeem op voxxaii." });
+          return;
+        case "song":
+          setRequests((current) => [
+            { id: `req-${Date.now()}`, trackId: "lose-it", requester: "ridder_nova", status: "wacht" },
+            ...current,
+          ]);
+          setEvents((current) =>
+            pushEvent(current, {
+              source: "twitch",
+              title: "Song request",
+              detail: "LOSE IT — Krowdexx & Sickmode in de wachtrij.",
+            }),
+          );
+          fireIsland({ kicker: "Song request", title: "LOSE IT", detail: "ridder_nova zette een track in de rij." });
+          return;
+        case "cpu":
+          setCpu(37);
+          setCpuSpark((spark) => bumpSpark(spark, 37));
+          setEvents((current) =>
+            pushEvent(current, {
+              source: "system",
+              title: "CPU spike",
+              detail: "voxxai-srv-01 piekte kort naar 37%.",
+            }),
+          );
+          fireIsland({ kicker: "Pi 5", title: "CPU spike", detail: "voxxai-srv-01 zit tijdelijk op 37%." });
+          return;
+        default: {
+          const exhaustive: never = kind;
+          return exhaustive;
+        }
+      }
+    },
+    [fireIsland],
+  );
+
+  const paletteItems = useMemo(() => {
+    const views = DASH_VIEWS.map((item) => ({ id: item, label: viewLabel(item), run: () => setView(item) }));
+    const actions = [
+      { id: "live", label: isLive ? "Zet stream offline" : "Zet stream live", run: () => toggleLive() },
+      { id: "ridder", label: "Simuleer nieuwe ridder", run: () => simulate("ridder") },
+      { id: "munt", label: "Simuleer Kasteelmunt", run: () => simulate("munt") },
+      { id: "song", label: "Simuleer song request", run: () => simulate("song") },
+      { id: "cpu", label: "Simuleer CPU spike", run: () => simulate("cpu") },
+    ];
+    const query = paletteQuery.trim().toLowerCase();
+    return [...views, ...actions].filter((item) => item.label.toLowerCase().includes(query));
+  }, [isLive, paletteQuery, simulate, toggleLive]);
 
   useEffect(() => {
     if (!playing) return;
@@ -223,10 +265,43 @@ export function CastleDashboard() {
   }, [playing, track.duration]);
 
   useEffect(() => {
-    if (!alertOpen) return;
-    const timer = window.setTimeout(() => setAlertOpen(false), 3200);
+    const timer = window.setInterval(() => {
+      setViewers((current) => Math.max(96, current + (current % 2 === 0 ? 1 : -1)));
+      setCpu((current) => {
+        const next = Math.min(42, Math.max(12, current + (current > 20 ? -1 : 1)));
+        setCpuSpark((spark) => bumpSpark(spark, next));
+        return next;
+      });
+      setRam((current) => {
+        const next = Number((current + (current > 1.25 ? -0.02 : 0.02)).toFixed(2));
+        setRamSpark((spark) => bumpSpark(spark, Math.round((next / PI_METRICS.ramTotal) * 100)));
+        return next;
+      });
+      setNetSpark((spark) => bumpSpark(spark, 24 + ((spark[spark.length - 1] ?? 24) % 12)));
+    }, 2600);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!islandOpen) return;
+    const timer = window.setTimeout(() => setIslandOpen(false), 4200);
     return () => window.clearTimeout(timer);
-  }, [alertOpen]);
+  }, [islandOpen, island]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+      if (event.key === "Escape") {
+        setPaletteOpen(false);
+        setDetail(null);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   function selectScene(next: SceneName) {
     setScene(next);
@@ -234,71 +309,13 @@ export function CastleDashboard() {
       pushEvent(current, {
         source: "system",
         title: "OBS scene",
-        detail: `Scene collection Voxxai Castle switched to ${next}.`,
+        detail: `Scene collection Voxxai Castle naar ${next}.`,
       }),
     );
   }
 
-  function toggleLive() {
-    const next = !isLive;
-    setIsLive(next);
-    setEvents((eventsNow) =>
-      pushEvent(eventsNow, {
-        source: "twitch",
-        title: next ? "De poort is open" : "De poort is dicht",
-        detail: next ? "Stream preview set to LIVE." : "Stream preview set to OFFLINE.",
-      }),
-    );
-  }
-
-  function toggleMic() {
-    const next = !micMuted;
-    setMicMuted(next);
-    setEvents((eventsNow) =>
-      pushEvent(eventsNow, {
-        source: "system",
-        title: next ? "Mic muted" : "Mic live",
-        detail: next ? "Broadcast mic muted from stream controls." : "Broadcast mic unmuted.",
-      }),
-    );
-  }
-
-  function triggerAlert() {
-    setAlertOpen(true);
-    setEvents((current) =>
-      pushEvent(current, {
-        source: "twitch",
-        title: "Overlay alert",
-        detail: "Test alert fired on the Castle overlay.",
-      }),
-    );
-  }
-
-  function toggleQueue() {
-    const next = !queuePaused;
-    setQueuePaused(next);
-    setEvents((eventsNow) =>
-      pushEvent(eventsNow, {
-        source: "twitch",
-        title: next ? "Kasteelmunt paused" : "Kasteelmunt resumed",
-        detail: next ? "Channel point queue is paused." : "Channel point queue is accepting redemptions.",
-      }),
-    );
-  }
-
-  function refreshStack() {
-    setRefreshing(true);
-    window.setTimeout(() => {
-      setRefreshing(false);
-      setLastRefresh(nowStamp());
-      setEvents((current) =>
-        pushEvent(current, {
-          source: "system",
-          title: "Stack refresh",
-          detail: "Preview health check completed for voxxai-srv-01.",
-        }),
-      );
-    }, 650);
+  function dismissEvent(id: string) {
+    setEvents((current) => current.filter((item) => item.id !== id));
   }
 
   function skip(delta: number) {
@@ -306,361 +323,530 @@ export function CastleDashboard() {
     setElapsed(0);
   }
 
+  function badge(source: LibSource) {
+    return <InspectorBadge source={source} on={inspector} />;
+  }
+
   return (
     <div className="castle-dash" lang="nl">
+      <div className="cd-aurora" aria-hidden="true" />
+      <EmberField />
+      <ClickSparks />
+
       <div className="cd-shell">
         <header className="cd-top">
           <div className="cd-brand">
             <h1 className="cd-wordmark">
-              Voxxai <span>Castle</span>
+              <ShinyText>Voxxai</ShinyText> <span>Castle</span>
             </h1>
             <span className="cd-status-pill">
-              <i className={`cd-dot${isLive ? " is-pulse" : ""}`} data-tone={isLive ? "live" : "offline"} />
+              <PulseDot tone={isLive ? "live" : "idle"} />
               {isLive ? "De poort is open" : "De poort is dicht"}
             </span>
-            <span className="cd-preview-tag">Preview</span>
           </div>
           <div className="cd-top-meta">
-            <motion.button
-              type="button"
-              className="cd-live-switch"
-              aria-pressed={isLive}
-              onClick={toggleLive}
-              whileTap={reduce ? undefined : { scale: 0.97 }}
-            >
-              <span className="cd-switch-track" aria-hidden="true">
-                <span className="cd-switch-thumb" />
-              </span>
-              {isLive ? "Live" : "Offline"}
-            </motion.button>
+            <SpringSwitch checked={isLive} onToggle={toggleLive} label={isLive ? "Live" : "Offline"} />
             <span className="cd-pill">
               Broadcaster <strong>voxxaii</strong>
             </span>
-            <span className="cd-pill">
-              <i className="cd-dot" data-tone="gold" />
-              Pi <strong>voxxai-srv-01</strong>
-            </span>
+            <button type="button" className="cd-chip" onClick={() => setPaletteOpen(true)}>
+              <Command size={14} aria-hidden="true" /> ⌘K
+            </button>
+            <button
+              type="button"
+              className="cd-chip"
+              aria-pressed={inspector}
+              onClick={() => setInspector((value) => !value)}
+            >
+              UI Bronnen (7)
+            </button>
           </div>
         </header>
 
-        <LayoutGroup>
-          <div className="cd-bento">
-            <div className="cd-col">
-            <SpotlightCard labelledBy="stream-controls-title">
-              <div className="cd-card-head">
-                <div>
-                  <h2 id="stream-controls-title">Stream controls</h2>
-                  <p className="cd-card-sub">OBS · Voxxai Castle</p>
-                </div>
-              </div>
-              <div className="cd-seg" role="group" aria-label="OBS scenes">
-                {SCENES.map((item) => (
-                  <motion.button
-                    key={item}
-                    type="button"
-                    aria-pressed={scene === item}
-                    onClick={() => selectScene(item)}
-                    whileTap={reduce ? undefined : { scale: 0.97 }}
-                  >
-                    {scene === item ? (
-                      <motion.span className="cd-seg-pill" layoutId="scene-pill" transition={reduce ? { duration: 0 } : SPRING} />
-                    ) : null}
-                    {item}
-                  </motion.button>
-                ))}
-              </div>
-              <div className="cd-actions">
-                <RippleButton className="cd-btn" pressed={micMuted} onClick={toggleMic}>
-                  {micMuted ? "Unmute mic" : "Mute mic"}
-                </RippleButton>
-                <RippleButton className="cd-btn cd-btn-primary" onClick={triggerAlert}>
-                  Overlay alert test
-                </RippleButton>
-                <RippleButton className="cd-btn" pressed={queuePaused} onClick={toggleQueue}>
-                  {queuePaused ? "Resume Kasteelmunt" : "Pause Kasteelmunt"}
-                </RippleButton>
-              </div>
-              <p className="cd-status-line">
-                Active scene <strong>{scene}</strong>
-                {" · "}
-                Mic <strong>{micMuted ? "muted" : "open"}</strong>
-                {" · "}
-                Queue <strong>{queuePaused ? "paused" : "open"}</strong>
-              </p>
-              <AnimatePresence>
-                {alertOpen ? (
-                  <motion.div
-                    className="cd-alert"
-                    role="status"
-                    initial={reduce ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reduce ? undefined : { opacity: 0, y: -6 }}
-                  >
-                    <strong>Overlay alert</strong>
-                    <p>Test banner fired. The matching event just landed in the feed.</p>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            </SpotlightCard>
+        <div className="cd-island-wrap">
+          {badge("Cult UI")}
+          <motion.button
+            type="button"
+            className={`cd-island${islandOpen ? " is-open" : ""}`}
+            layout={!reduce}
+            onClick={() => setIslandOpen((open) => !open)}
+            transition={reduce ? { duration: 0 } : SPRING}
+          >
+            <PulseDot tone={eventSubLive ? "live" : "idle"} />
+            {islandOpen && island ? (
+              <span className="cd-island-rich">
+                <small>{island.kicker}</small>
+                <strong>{island.title}</strong>
+                <em>{island.detail}</em>
+              </span>
+            ) : (
+              <span>
+                voxxai-srv-01 • 6/6 healthy • EventSub {eventSubLive ? "Live" : "Idle"}
+              </span>
+            )}
+          </motion.button>
+        </div>
 
-            <SpotlightCard labelledBy="bots-title">
-              <div className="cd-card-head">
-                <div>
-                  <h2 id="bots-title">Bots & stack</h2>
-                  <p className="cd-card-sub">Six Docker containers on the Pi</p>
-                </div>
-                <div className="cd-toolbar">
-                  {CONTAINER_FILTERS.map((filter) => (
-                    <button
-                      key={filter}
-                      type="button"
-                      className="cd-chip"
-                      aria-pressed={containerFilter === filter}
-                      onClick={() => setContainerFilter(filter)}
-                    >
-                      {containerFilterLabel(filter)}
-                    </button>
-                  ))}
-                  <RippleButton className="cd-btn" onClick={refreshStack} disabled={refreshing}>
-                    <RefreshCw size={14} aria-hidden="true" />
-                    {refreshing ? "Checking…" : "Refresh"}
-                  </RippleButton>
-                </div>
-              </div>
-              <div className="cd-rows">
-                {visibleContainers.map((item) => {
-                  const open = expandedId === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="cd-row"
-                      aria-expanded={open}
-                      onClick={() => setExpandedId(open ? null : item.id)}
-                    >
-                      <div className="cd-row-main">
+        <div className="cd-sim">
+          {badge("affectUI")}
+          <span>Simuleer event</span>
+          <MagneticButton className="cd-btn" onClick={() => simulate("ridder")}>
+            + Nieuwe ridder
+          </MagneticButton>
+          <MagneticButton className="cd-btn" onClick={() => simulate("munt")}>
+            + Kasteelmunt
+          </MagneticButton>
+          <MagneticButton className="cd-btn" onClick={() => simulate("song")}>
+            + Song Request
+          </MagneticButton>
+          <MagneticButton className="cd-btn cd-btn-primary" onClick={() => simulate("cpu")}>
+            CPU Spike
+          </MagneticButton>
+        </div>
+
+        <LayoutGroup>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={view}
+              className="cd-view"
+              initial={reduce ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.22 }}
+            >
+              {view === "overzicht" ? (
+                <>
+                  <TiltHero>
+                    {badge("Aceternity UI")}
+                    <BeamBorder>
+                      <div className="cd-hero">
+                        <div>
+                          <p className="cd-kicker">Live streamcommando</p>
+                          <h2>
+                            <ScrambleText text={isLive ? "Kasteel is live" : "Poort is dicht"} />
+                          </h2>
+                          <p className="cd-hero-copy">
+                            voxxai-srv-01 draait de Castle stack. Scene <strong>{scene}</strong> · mic{" "}
+                            {micMuted ? "gedempt" : "open"}.
+                          </p>
+                        </div>
+                        <div className="cd-hero-stats">
+                          <div>
+                            <span className="cd-stat-label">Kijkers</span>
+                            <Odometer value={viewers} pad={3} />
+                          </div>
+                          <div>
+                            <span className="cd-stat-label">Kasteelmunt</span>
+                            <ShinyText>
+                              <Odometer value={kasteelmunt} pad={4} />
+                            </ShinyText>
+                          </div>
+                          <div>
+                            <span className="cd-stat-label">Alerts</span>
+                            <Odometer value={alerts} pad={2} />
+                          </div>
+                        </div>
+                      </div>
+                    </BeamBorder>
+                  </TiltHero>
+
+                  <div className="cd-bento">
+                    <SpotlightCard labelledBy="stream-title">
+                      {badge("React Bits")}
+                      <div className="cd-card-head">
+                        <div>
+                          <h2 id="stream-title">Stream controls</h2>
+                          <p className="cd-card-sub">OBS · Voxxai Castle</p>
+                        </div>
+                      </div>
+                      <Segmented
+                        value={scene}
+                        options={SCENES}
+                        onChange={selectScene}
+                        layoutId="scene-pill"
+                        labelFor={(item) => item}
+                      />
+                      <div className="cd-actions">
+                        <MagneticButton className="cd-btn" pressed={micMuted} onClick={() => setMicMuted((value) => !value)}>
+                          {micMuted ? "Unmute mic" : "Mute mic"}
+                        </MagneticButton>
+                        <MagneticButton className="cd-btn cd-btn-primary" onClick={() => simulate("munt")}>
+                          Overlay alert test
+                        </MagneticButton>
+                        <MagneticButton className="cd-btn" pressed={queuePaused} onClick={() => setQueuePaused((value) => !value)}>
+                          {queuePaused ? "Hervat Kasteelmunt" : "Pauzeer Kasteelmunt"}
+                        </MagneticButton>
+                      </div>
+                    </SpotlightCard>
+
+                    <SpotlightCard labelledBy="metrics-title">
+                      {badge("Motion Primitives")}
+                      <div className="cd-card-head">
+                        <div>
+                          <h2 id="metrics-title">Pi 5 metrics</h2>
+                          <p className="cd-card-sub">voxxai-srv-01 · preview telemetry</p>
+                        </div>
+                        <span className="cd-pill">
+                          <PulseDot /> Gezond
+                        </span>
+                      </div>
+                      <div className="cd-metric-grid">
+                        <article>
+                          <span>CPU</span>
+                          <strong>
+                            <Odometer value={cpu} />%
+                          </strong>
+                          <Sparkline values={cpuSpark} />
+                        </article>
+                        <article>
+                          <span>RAM</span>
+                          <strong>
+                            {ram.toFixed(2)} / {PI_METRICS.ramTotal.toFixed(1)} GB
+                          </strong>
+                          <Sparkline values={ramSpark} tone="gold" />
+                        </article>
+                        <article>
+                          <span>Netwerk</span>
+                          <strong>
+                            <Odometer value={netSpark[netSpark.length - 1] ?? 30} /> Mb/s
+                          </strong>
+                          <Sparkline values={netSpark} />
+                        </article>
+                        <article>
+                          <span>Temp / disk</span>
+                          <strong>
+                            {PI_METRICS.cpuTemp.toFixed(1)} °C · {PI_METRICS.diskUsed}/{PI_METRICS.diskTotal} GB
+                          </strong>
+                          <p className="cd-card-sub">
+                            Backup {PI_METRICS.postgresBackup} · {PI_METRICS.gdriveBackup}
+                          </p>
+                        </article>
+                      </div>
+                    </SpotlightCard>
+                  </div>
+                </>
+              ) : null}
+
+              {view === "containers" ? (
+                <SpotlightCard labelledBy="containers-title">
+                  {badge("Motion Primitives")}
+                  <div className="cd-card-head">
+                    <div>
+                      <h2 id="containers-title">
+                        <ScrambleText text="Containers" />
+                      </h2>
+                      <p className="cd-card-sub">Zes Docker-services op de Pi</p>
+                    </div>
+                    <Segmented
+                      value={containerFilter}
+                      options={CONTAINER_FILTERS}
+                      onChange={setContainerFilter}
+                      layoutId="container-pill"
+                      labelFor={containerFilterLabel}
+                    />
+                  </div>
+                  <div className="cd-rows">
+                    {visibleContainers.map((item) => (
+                      <motion.button
+                        key={item.id}
+                        type="button"
+                        className="cd-row"
+                        layoutId={`container-${item.id}`}
+                        onClick={() => setDetail(item)}
+                      >
                         <div>
                           <h3>{item.name}</h3>
                           <p>
                             {item.role} · {item.uptime}
                           </p>
                         </div>
-                        <span className="cd-health" data-health={item.health}>
-                          <i className="cd-dot" data-tone={item.health === "running" ? "gold" : "idle"} />
-                          {healthLabel(item.health)}
+                        <Tooltip label={item.note}>
+                          <span className="cd-health" data-health={item.health}>
+                            <PulseDot tone={item.health === "running" ? "gold" : "idle"} />
+                            {healthLabel(item.health)}
+                          </span>
+                        </Tooltip>
+                      </motion.button>
+                    ))}
+                  </div>
+                </SpotlightCard>
+              ) : null}
+
+              {view === "twitch" ? (
+                <SpotlightCard labelledBy="twitch-title">
+                  {badge("Animate UI")}
+                  <div className="cd-card-head">
+                    <div>
+                      <h2 id="twitch-title">
+                        <ScrambleText text="Twitch & alerts" />
+                      </h2>
+                      <p className="cd-card-sub">Kanaal voxxaii · EventSub</p>
+                    </div>
+                    <SpringSwitch checked={eventSubLive} onToggle={() => setEventSubLive((value) => !value)} label="EventSub" />
+                  </div>
+                  <Segmented
+                    value={eventFilter}
+                    options={EVENT_FILTERS}
+                    onChange={setEventFilter}
+                    layoutId="event-pill"
+                    labelFor={eventFilterLabel}
+                  />
+                  <ul className="cd-events">
+                    <AnimatePresence initial={false}>
+                      {visibleEvents.map((item) => (
+                        <motion.li
+                          key={item.id}
+                          className="cd-event"
+                          layout={!reduce}
+                          drag={reduce ? false : "x"}
+                          dragConstraints={{ left: 0, right: 0 }}
+                          onDragEnd={(_, info) => {
+                            if (Math.abs(info.offset.x) > 80) dismissEvent(item.id);
+                          }}
+                          initial={reduce ? false : { opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={reduce ? undefined : { opacity: 0, x: 80 }}
+                          onClick={() => setDetail(item)}
+                        >
+                          <span className="cd-badge" data-source={item.source} aria-label={sourceLabel(item.source)}>
+                            {sourceIcon(item.source)}
+                          </span>
+                          <div>
+                            <strong>{item.title}</strong>
+                            <p>{item.detail}</p>
+                          </div>
+                          <time>{relativeStamp(item.minutesAgo)}</time>
+                        </motion.li>
+                      ))}
+                    </AnimatePresence>
+                  </ul>
+                  {visibleEvents.length === 0 ? <p className="cd-empty">Geen events in dit filter.</p> : null}
+                </SpotlightCard>
+              ) : null}
+
+              {view === "songs" ? (
+                <div className="cd-bento">
+                  <SpotlightCard labelledBy="player-title">
+                    {badge("Cult UI")}
+                    <div className="cd-card-head">
+                      <div>
+                        <h2 id="player-title">Vox Intro</h2>
+                        <p className="cd-card-sub">Hardstyle preview · geen live audio</p>
+                      </div>
+                    </div>
+                    <div className="cd-now">
+                      <div className="cd-art" aria-hidden="true">
+                        VX
+                      </div>
+                      <div>
+                        <strong>{track.title}</strong>
+                        <span>
+                          {track.artist} · {track.album}
                         </span>
                       </div>
-                      <AnimatePresence initial={false}>
-                        {open ? (
-                          <motion.div
-                            className="cd-row-extra"
-                            initial={reduce ? false : { height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={reduce ? undefined : { height: 0, opacity: 0 }}
-                          >
-                            {item.note}
-                          </motion.div>
-                        ) : null}
-                      </AnimatePresence>
-                    </button>
-                  );
-                })}
-              </div>
-              {visibleContainers.length === 0 ? <p className="cd-empty">Geen containers in dit filter.</p> : null}
-              <p className="cd-status-line">
-                Last preview check <strong className="cd-mono">{lastRefresh}</strong>
-              </p>
-            </SpotlightCard>
-            </div>
-
-            <div className="cd-col">
-            <SpotlightCard labelledBy="pi-metrics-title">
-              <div className="cd-card-head">
-                <div>
-                  <h2 id="pi-metrics-title">Pi 5 metrics</h2>
-                  <p className="cd-card-sub">voxxai-srv-01 · preview telemetry</p>
-                </div>
-                <span className="cd-pill">
-                  <i className="cd-dot is-pulse" data-tone="live" />
-                  Healthy
-                </span>
-              </div>
-              <div className="cd-metrics">
-                <MetricRing value={tempPercent} label="CPU temp" display={`${PI_METRICS.cpuTemp.toFixed(1)} °C`} />
-                <MetricRing
-                  value={ramPercent}
-                  label="RAM"
-                  display={`${PI_METRICS.ramUsed.toFixed(1)} / ${PI_METRICS.ramTotal.toFixed(1)} GB`}
-                />
-                <MetricRing
-                  value={PI_METRICS.diskPercent}
-                  label={`Disk / · ${PI_METRICS.diskPercent}%`}
-                  display={`${PI_METRICS.diskUsed} / ${PI_METRICS.diskTotal} GB`}
-                />
-                <article className="cd-backup">
-                  <span>Auto-deploy / backup</span>
-                  <p>
-                    Nightly jobs armed: {PI_METRICS.postgresBackup} dump, then {PI_METRICS.gdriveBackup} offsite copy.
-                    Last auto-deploy completed cleanly.
-                  </p>
-                </article>
-              </div>
-            </SpotlightCard>
-
-            <SpotlightCard labelledBy="player-title">
-              <div className="cd-card-head">
-                <div>
-                  <h2 id="player-title">Vox Intro</h2>
-                  <p className="cd-card-sub">Hardstyle preview queue · no live audio</p>
-                </div>
-              </div>
-              <div className="cd-player">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={track.id}
-                    className="cd-now"
-                    initial={reduce ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reduce ? undefined : { opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="cd-art" aria-hidden="true">
-                      VX
+                      <div className={`cd-eq${playing ? " is-playing" : ""}`} aria-hidden="true">
+                        <i /><i /><i /><i /><i />
+                      </div>
                     </div>
-                    <div>
-                      <strong>{track.title}</strong>
-                      <span>
-                        {track.artist} · {track.album}
-                      </span>
+                    <div className="cd-progress">
+                      <span>{formatClock(elapsed)}</span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={track.duration}
+                        value={elapsed}
+                        aria-label="Track progress"
+                        onChange={(event) => setElapsed(Number(event.target.value))}
+                      />
+                      <span>{formatClock(track.duration)}</span>
                     </div>
-                    <div className={`cd-eq${playing ? " is-playing" : ""}`} aria-hidden="true">
-                      <i /><i /><i /><i /><i />
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-                <div className="cd-progress">
-                  <span>{formatClock(elapsed)}</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={track.duration}
-                    value={elapsed}
-                    aria-label="Track progress"
-                    onChange={(event) => setElapsed(Number(event.target.value))}
-                  />
-                  <span>{formatClock(track.duration)}</span>
-                </div>
-                <div className="cd-transport">
-                  <RippleButton className="cd-icon-btn" label="Previous track" onClick={() => skip(-1)}>
-                    <SkipBack size={16} aria-hidden="true" />
-                  </RippleButton>
-                  <RippleButton
-                    className="cd-btn cd-btn-primary"
-                    pressed={playing}
-                    onClick={() => setPlaying((current) => !current)}
-                  >
-                    {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-                    {playing ? "Pause" : "Play"}
-                  </RippleButton>
-                  <RippleButton className="cd-icon-btn" label="Next track" onClick={() => skip(1)}>
-                    <SkipForward size={16} aria-hidden="true" />
-                  </RippleButton>
-                </div>
-                <label className="cd-volume">
-                  <Volume2 size={16} aria-hidden="true" />
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={volume}
-                    aria-label="Volume"
-                    onChange={(event) => setVolume(Number(event.target.value))}
-                  />
-                  <span>{volume}%</span>
-                </label>
-                <ol className="cd-queue">
-                  {TRACKS.map((item, index) => (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        className="cd-track"
-                        aria-current={index === trackIndex}
-                        onClick={() => {
-                          setTrackIndex(index);
-                          setElapsed(0);
-                        }}
-                      >
-                        <span className="cd-mono">{String(index + 1).padStart(2, "0")}</span>
-                        <span>
-                          <b>{item.title}</b>
-                          <small>{item.artist}</small>
-                        </span>
-                        <span>{formatClock(item.duration)}</span>
+                    <div className="cd-transport">
+                      <button type="button" className="cd-icon-btn" aria-label="Vorige track" onClick={() => skip(-1)}>
+                        <SkipBack size={16} aria-hidden="true" />
                       </button>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </SpotlightCard>
-            </div>
-          </div>
-
-          <SpotlightCard labelledBy="events-title" className="cd-feed">
-            <div className="cd-card-head">
-              <div>
-                <h2 id="events-title">Recent events</h2>
-                <p className="cd-card-sub">Filter the Castle feed, or fire a test from stream controls</p>
-              </div>
-              <div className="cd-seg" role="group" aria-label="Event filters">
-                {EVENT_FILTERS.map((filter) => (
-                  <motion.button
-                    key={filter}
-                    type="button"
-                    aria-pressed={eventFilter === filter}
-                    onClick={() => setEventFilter(filter)}
-                    whileTap={reduce ? undefined : { scale: 0.97 }}
-                  >
-                    {eventFilter === filter ? (
-                      <motion.span className="cd-seg-pill" layoutId="event-pill" transition={reduce ? { duration: 0 } : SPRING} />
-                    ) : null}
-                    {eventFilterLabel(filter)}
-                  </motion.button>
-                ))}
-              </div>
-            </div>
-            <ul className="cd-events">
-              <AnimatePresence initial={false}>
-                {visibleEvents.map((item) => (
-                  <motion.li
-                    key={item.id}
-                    className="cd-event"
-                    layout={!reduce}
-                    initial={reduce ? false : { opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reduce ? undefined : { opacity: 0, y: 8 }}
-                    transition={reduce ? { duration: 0 } : SPRING}
-                  >
-                    <span className="cd-badge" data-source={item.source} aria-label={sourceLabel(item.source)}>
-                      {sourceIcon(item.source)}
-                    </span>
-                    <div>
-                      <strong>{item.title}</strong>
-                      <p>{item.detail}</p>
+                      <MagneticButton className="cd-btn cd-btn-primary" pressed={playing} onClick={() => setPlaying((value) => !value)}>
+                        {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                        {playing ? "Pauze" : "Speel"}
+                      </MagneticButton>
+                      <button type="button" className="cd-icon-btn" aria-label="Volgende track" onClick={() => skip(1)}>
+                        <SkipForward size={16} aria-hidden="true" />
+                      </button>
                     </div>
-                    <time dateTime={item.at}>{relativeStamp(item.minutesAgo)}</time>
-                  </motion.li>
-                ))}
-              </AnimatePresence>
-            </ul>
-            {visibleEvents.length === 0 ? <p className="cd-empty">Geen events in dit filter.</p> : null}
-          </SpotlightCard>
+                    <label className="cd-volume">
+                      <Volume2 size={16} aria-hidden="true" />
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={volume}
+                        aria-label="Volume"
+                        onChange={(event) => setVolume(Number(event.target.value))}
+                      />
+                      <span>{volume}%</span>
+                    </label>
+                  </SpotlightCard>
+                  <SpotlightCard labelledBy="queue-title">
+                    <div className="cd-card-head">
+                      <div>
+                        <h2 id="queue-title">Song requests</h2>
+                        <p className="cd-card-sub">Wachtrij uit Twitch chat</p>
+                      </div>
+                    </div>
+                    <ul className="cd-queue">
+                      {requests.map((item) => {
+                        const song = trackById(item.trackId);
+                        return (
+                          <li key={item.id} className="cd-request">
+                            <div>
+                              <strong>{song.title}</strong>
+                              <small>
+                                {song.artist} · {item.requester}
+                              </small>
+                            </div>
+                            <span>{requestStatusLabel(item.status)}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </SpotlightCard>
+                </div>
+              ) : null}
+
+              {view === "moderatie" ? (
+                <SpotlightCard labelledBy="mod-title">
+                  {badge("Animate UI")}
+                  <div className="cd-card-head">
+                    <div>
+                      <h2 id="mod-title">
+                        <ScrambleText text="Moderatie-engine" />
+                      </h2>
+                      <p className="cd-card-sub">Per regel: log-only, delete of timeout</p>
+                    </div>
+                  </div>
+                  <div className="cd-rules">
+                    {rules.map((rule) => (
+                      <article key={rule.id} className="cd-rule">
+                        <div>
+                          <strong>{rule.name}</strong>
+                          <p>{rule.hint}</p>
+                        </div>
+                        <Segmented
+                          value={rule.action}
+                          options={MOD_ACTIONS}
+                          onChange={(action: ModAction) =>
+                            setRules((current) => current.map((item) => (item.id === rule.id ? { ...item, action } : item)))
+                          }
+                          layoutId={`mod-${rule.id}`}
+                          labelFor={modActionLabel}
+                        />
+                      </article>
+                    ))}
+                  </div>
+                </SpotlightCard>
+              ) : null}
+            </motion.div>
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {detail ? (
+              <motion.div className="cd-modal-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <motion.div
+                  className="cd-modal"
+                  layoutId={"name" in detail ? `container-${detail.id}` : `event-${detail.id}`}
+                  transition={reduce ? { duration: 0 } : SPRING}
+                >
+                  <button type="button" className="cd-icon-btn cd-modal-close" aria-label="Sluiten" onClick={() => setDetail(null)}>
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                  {"name" in detail ? (
+                    <>
+                      <p className="cd-kicker">{detail.role}</p>
+                      <h2>{detail.name}</h2>
+                      <p className="cd-card-sub">{detail.note}</p>
+                      <Sparkline values={detail.spark} />
+                      <p className="cd-mono">
+                        CPU {detail.cpu}% · {detail.mem} · {detail.uptime}
+                      </p>
+                      <ul className="cd-logs">
+                        {detail.logs.map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <>
+                      <p className="cd-kicker">{sourceLabel(detail.source)}</p>
+                      <h2>{detail.title}</h2>
+                      <p>{detail.detail}</p>
+                    </>
+                  )}
+                </motion.div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
         </LayoutGroup>
 
         <footer className="cd-foot">
-          <span>Voxxai Castle · command preview</span>
-          <span>Client-side mock state · existing voxxai.dev routes unchanged</span>
+          <span>Voxxai Castle · command preview V3</span>
+          <span>Mockdata · bestaande voxxai.dev routes onaangeroerd</span>
         </footer>
       </div>
+
+      <MagnifyDock
+        items={[
+          ...DASH_VIEWS.map((item) => ({ id: item, label: viewLabel(item), icon: viewIcon(item) })),
+          { id: "palette", label: "Command palette", icon: <Command size={18} aria-hidden="true" /> },
+        ]}
+        active={view}
+        onSelect={(id) => {
+          if (id === "palette") {
+            setPaletteOpen(true);
+            return;
+          }
+          const next = DASH_VIEWS.find((item) => item === id);
+          if (next) setView(next);
+        }}
+      />
+
+      <AnimatePresence>
+        {paletteOpen ? (
+          <motion.div className="cd-modal-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div className="cd-palette" initial={reduce ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+              {badge("Libraries.dev")}
+              <input
+                autoFocus
+                value={paletteQuery}
+                onChange={(event) => setPaletteQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && paletteItems[0]) {
+                    paletteItems[0].run();
+                    setPaletteOpen(false);
+                    setPaletteQuery("");
+                  }
+                }}
+                placeholder="Zoek weergave of actie"
+                aria-label="Commandopalet"
+              />
+              <ul>
+                {paletteItems.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        item.run();
+                        setPaletteOpen(false);
+                        setPaletteQuery("");
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
