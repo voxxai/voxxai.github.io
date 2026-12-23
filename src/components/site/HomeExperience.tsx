@@ -300,29 +300,16 @@ function HomePageContent({ year }: { year: number }) {
               </div>
               <p>{t.streamLead}</p>
             </Reveal>
-            <div className="vx-stream-grid">
-              <SpotlightCard className="vx-stream-card" labelledBy="twitch-card-title">
+            <SpotlightCard className="vx-stream-card" labelledBy="twitch-card-title">
+              <div>
                 <p className="vx-card-kicker">voxxaii</p>
                 <h3 id="twitch-card-title">{t.twitchCardTitle}</h3>
                 <p>{t.twitchCardLead}</p>
-                <MagneticLink href={twitchUrl} className="vx-btn vx-btn-primary" external>
-                  {t.watchTwitch} <ArrowUpRight size={16} aria-hidden="true" />
-                </MagneticLink>
-              </SpotlightCard>
-              <SpotlightCard className="vx-stream-card" labelledBy="schedule-title">
-                <p className="vx-card-kicker">{t.scheduleDays}</p>
-                <h3 id="schedule-title">{t.scheduleTitle}</h3>
-                <ul className="vx-schedule">
-                  {t.days.map((item) => (
-                    <li key={item.day}>
-                      <span>{item.day}</span>
-                      <strong>{item.time}</strong>
-                    </li>
-                  ))}
-                </ul>
-                <p className="vx-note">{t.scheduleNote}</p>
-              </SpotlightCard>
-            </div>
+              </div>
+              <MagneticLink href={twitchUrl} className="vx-btn vx-btn-primary" external>
+                {t.watchTwitch} <ArrowUpRight size={16} aria-hidden="true" />
+              </MagneticLink>
+            </SpotlightCard>
             <div className="vx-socials vx-socials-wide">
               <p className="vx-card-kicker">{t.socialsTitle}</p>
               {socials.map((item) => (

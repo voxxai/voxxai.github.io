@@ -41,9 +41,6 @@ type Copy = {
   twitchCardTitle: string;
   twitchCardLead: string;
   watchTwitch: string;
-  scheduleTitle: string;
-  scheduleDays: string;
-  scheduleNote: string;
   socialsTitle: string;
   offKicker: string;
   offTitle: string;
@@ -74,7 +71,6 @@ type Copy = {
   backTop: string;
   dockLabel: string;
   footerMark: string;
-  days: { day: string; time: string }[];
   stack: string[];
   projects: {
     id: string;
@@ -115,15 +111,12 @@ export const copy: Record<Locale, Copy> = {
     closeProject: "Close project details",
     privateBadge: "Private / self-hosted",
     openLive: "Open live page",
-    streamKicker: "03 / Stream & socials",
+    streamKicker: "03 / Twitch & socials",
     streamTitle: "Live as voxxaii.",
-    streamLead: "The stream, the schedule, and the places to find me.",
+    streamLead: "Where I stream and where to find me online.",
     twitchCardTitle: "Twitch",
     twitchCardLead: "I stream as Voxxai on twitch.tv/voxxaii.",
     watchTwitch: "Open Twitch",
-    scheduleTitle: "Stream schedule",
-    scheduleDays: "4 stream days a week",
-    scheduleNote: "Times are guidelines. A stream may start or end earlier or later.",
     socialsTitle: "Socials",
     offKicker: "04 / Off the clock",
     offTitle: "Games, characters, music.",
@@ -154,12 +147,6 @@ export const copy: Record<Locale, Copy> = {
     backTop: "Back to the beginning",
     dockLabel: "Section navigation",
     footerMark: "Voxxai / VOX",
-    days: [
-      { day: "Monday", time: "20:00 – 22:00" },
-      { day: "Thursday", time: "20:00 – 22:00" },
-      { day: "Saturday", time: "20:00 – 23:00" },
-      { day: "Sunday", time: "13:00 – 16:00" },
-    ],
     stack: ["Next.js", "TypeScript", "Laravel", "PostgreSQL", "Docker", "Linux", "Git", "Rust"],
     projects: [
       {
@@ -218,15 +205,12 @@ export const copy: Record<Locale, Copy> = {
     closeProject: "Projectdetails sluiten",
     privateBadge: "Privé / self-hosted",
     openLive: "Open live pagina",
-    streamKicker: "03 / Stream & socials",
+    streamKicker: "03 / Twitch & socials",
     streamTitle: "Live als voxxaii.",
-    streamLead: "De stream, het schema en de plekken waar je me vindt.",
+    streamLead: "Waar ik stream en waar je me online vindt.",
     twitchCardTitle: "Twitch",
     twitchCardLead: "Ik stream als Voxxai op twitch.tv/voxxaii.",
     watchTwitch: "Open Twitch",
-    scheduleTitle: "Streamschema",
-    scheduleDays: "4 streamdagen per week",
-    scheduleNote: "Tijden zijn richtlijnen. Een stream kan eerder of later beginnen of eindigen.",
     socialsTitle: "Socials",
     offKicker: "04 / Buiten het werk",
     offTitle: "Games, personages, muziek.",
@@ -257,12 +241,6 @@ export const copy: Record<Locale, Copy> = {
     backTop: "Terug naar het begin",
     dockLabel: "Sectienavigatie",
     footerMark: "Voxxai / VOX",
-    days: [
-      { day: "Maandag", time: "20:00 – 22:00" },
-      { day: "Donderdag", time: "20:00 – 22:00" },
-      { day: "Zaterdag", time: "20:00 – 23:00" },
-      { day: "Zondag", time: "13:00 – 16:00" },
-    ],
     stack: ["Next.js", "TypeScript", "Laravel", "PostgreSQL", "Docker", "Linux", "Git", "Rust"],
     projects: [
       {

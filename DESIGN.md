@@ -10,8 +10,7 @@ approved V3 modern dark + red/gold interactive system and a full NL / EN switch.
    CTAs to projects, Twitch and contact.
 2. **Projects** — voxxai-bot and the Pi 5 stack, plus Castle overlays and the
    public Linktree. Cards open a detail dialog. Archived school projects are gone.
-3. **Stream & socials** — Twitch `voxxaii`, confirmed socials, and a 4-day
-   schedule. Times are guidelines. No weekly hour total and no countdown.
+3. **Twitch & socials** — Twitch `voxxaii` and the confirmed socials.
 4. **Off the clock** — one bento row for Uriel / Warframe, Jinx / Arcane, and
    hardcore & uptempo.
 5. **About & contact** — Computer Science graduation in 2026, Spaux, stack pills,
