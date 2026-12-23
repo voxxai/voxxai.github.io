@@ -473,69 +473,115 @@ img { max-width: 100%; }
   color: #d5d8e2;
   line-height: 1.55;
 }
-.vx-infra-host {
-  margin-top: 0.2rem;
-  color: var(--vox-gold);
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-}
-.vx-infra {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 1.1rem;
-}
-.vx-infra-step { position: relative; min-width: 0; }
-.vx-infra-line {
-  display: none;
-}
-.vx-infra-card {
+.vx-play { margin-top: 1.1rem; }
+.vx-play-scenarios {
   display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  width: 100%;
-  min-height: 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vx-chip.is-on,
+.vx-chip[aria-pressed="true"] {
+  border-color: rgba(232, 184, 74, 0.45);
+  color: var(--vox-gold);
+}
+.vx-play-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 28px;
+  margin-top: 1rem;
   padding: 1.1rem;
   border: 1px solid var(--vox-line);
   border-radius: 22px;
+  background: rgba(18, 18, 23, 0.72);
+  overflow: visible;
+}
+.vx-play-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.vx-play-wires path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.6;
+}
+.vx-play-wires path.is-active { stroke: var(--vox-gold); }
+.vx-play-halo { opacity: 0.28; }
+.vx-play-orb.is-red .vx-play-halo,
+.vx-play-orb.is-red .vx-play-core { fill: var(--vox-red); }
+.vx-play-orb.is-gold .vx-play-halo,
+.vx-play-orb.is-gold .vx-play-core { fill: var(--vox-gold); }
+.vx-play-orb.is-ember .vx-play-halo,
+.vx-play-orb.is-ember .vx-play-core { fill: var(--vox-ember); }
+.vx-play-col,
+.vx-play-pi,
+.vx-play-pc {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+.vx-play-pi,
+.vx-play-pc {
+  padding: 12px;
+  border: 1px solid rgba(232, 184, 74, 0.28);
+  border-radius: 18px;
+  background: rgba(10, 10, 13, 0.55);
+}
+.vx-play-node {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--vox-line);
+  border-radius: 14px;
   background: var(--vox-panel);
-  color: inherit;
+  color: var(--vox-text);
   text-align: left;
   cursor: pointer;
 }
-.vx-infra-card strong {
-  font-size: 1.05rem;
-  letter-spacing: -0.03em;
+.vx-play-node span { color: var(--vox-muted); font-size: 0.78rem; }
+.vx-play-node.is-active,
+.vx-play-node:hover,
+.vx-play-node:focus-visible {
+  border-color: rgba(232, 184, 74, 0.5);
 }
-.vx-infra-card > span:not(.vx-card-kicker):not(.vx-infra-items) {
+.vx-play-node.is-pulse {
+  box-shadow: 0 0 0 3px rgba(255, 31, 61, 0.28);
+}
+.vx-play-role {
+  min-height: 1.5rem;
+  margin-top: 0.8rem;
   color: var(--vox-muted);
-  line-height: 1.55;
-  font-size: 0.9rem;
 }
-.vx-infra-card.is-active,
-.vx-infra-card:hover,
-.vx-infra-card:focus-visible {
-  border-color: rgba(232, 184, 74, 0.45);
-  box-shadow: inset 0 0 0 1px rgba(255, 31, 61, 0.18);
-}
-.vx-infra-items {
+.vx-play-trace {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: auto;
+  gap: 8px;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
 }
-.vx-infra-items span {
+.vx-play-trace li {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
-  padding: 0 0.55rem;
+  min-height: 32px;
+  padding: 0 0.7rem;
   border: 1px solid var(--vox-line);
   border-radius: 999px;
-  color: var(--vox-gold);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  line-height: 1;
+  color: var(--vox-muted);
+  font-size: 0.78rem;
+}
+.vx-play-trace li.is-done {
+  border-color: rgba(232, 184, 74, 0.4);
+  color: var(--vox-text);
 }
 .vx-pillars,
 .vx-timeline {
@@ -1003,7 +1049,6 @@ img { max-width: 100%; }
   .vx-hero-grid,
   .vx-bento,
   .vx-bento-projects,
-  .vx-infra,
   .vx-about-grid,
   .vx-skill-grid { grid-template-columns: 1fr; }
   .vx-section-head { flex-direction: column; align-items: start; }
@@ -1044,6 +1089,10 @@ img { max-width: 100%; }
   }
   .vx-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .vx-actions .vx-btn:last-child { grid-column: 1 / -1; }
+  .vx-play-stage {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
   .vx-contact-socials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vx-dock {
     width: calc(100% - 16px);

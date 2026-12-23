@@ -8,6 +8,7 @@ import { locales } from "@/data/i18n";
 import { sectionIds, type SectionId } from "@/data/sections";
 import { contactEmail, socials } from "@/data/socials";
 import { LanguageProvider, useLanguage } from "@/components/site/LanguageProvider";
+import { InfraPlayground } from "@/components/site/InfraPlayground";
 import { SocialIcon } from "@/components/site/SocialIcon";
 import {
   BeamBorder,
@@ -97,7 +98,6 @@ function HomePageContent({ year }: { year: number }) {
   const [motionOn, setMotionOn] = useState(true);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [infraLayer, setInfraLayer] = useState(t.infraLayers[0]?.id ?? "edge");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const detail = t.projects.find((project) => project.id === detailId) ?? null;
 
@@ -312,32 +312,7 @@ function HomePageContent({ year }: { year: number }) {
               </div>
               <p>{t.infraLead}</p>
             </Reveal>
-            <p className="vx-infra-host">{t.infraHost}</p>
-            <p className="vx-note">{t.infraHint}</p>
-            <div className="vx-infra" role="list">
-              {t.infraLayers.map((layer, index) => (
-                <div className="vx-infra-step" key={layer.id} role="listitem">
-                  {index > 0 ? <span className="vx-infra-line" aria-hidden="true" /> : null}
-                  <button
-                    type="button"
-                    className={`vx-infra-card${infraLayer === layer.id ? " is-active" : ""}`}
-                    aria-pressed={infraLayer === layer.id}
-                    onMouseEnter={() => setInfraLayer(layer.id)}
-                    onFocus={() => setInfraLayer(layer.id)}
-                    onClick={() => setInfraLayer(layer.id)}
-                  >
-                    <span className="vx-card-kicker">{layer.kicker}</span>
-                    <strong>{layer.title}</strong>
-                    <span>{layer.lead}</span>
-                    <span className="vx-infra-items">
-                      {layer.items.map((item) => (
-                        <span key={item}>{item}</span>
-                      ))}
-                    </span>
-                  </button>
-                </div>
-              ))}
-            </div>
+            <InfraPlayground motionEnabled={motionOn && !reduce} />
           </div>
         </section>
 

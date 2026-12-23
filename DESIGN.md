@@ -10,7 +10,7 @@ approved V3 modern dark + red/gold interactive system and a full NL / EN switch.
    contact, and GitHub.
 2. **Projects** — voxxai-bot and the Pi 5 stack, plus Castle overlays and the
    public Linktree. Cards open a detail dialog. Archived school projects are gone.
-3. **Infra** — self-hosted architecture for `voxxai-srv-01` on a Raspberry Pi 5.
+3. **Infra** — interactive architecture playground for the Raspberry Pi 5 home server.
 4. **About** — focus pillars, Spaux and Hogeschool Rotterdam, stack pills,
    one contact email, and the confirmed socials.
 

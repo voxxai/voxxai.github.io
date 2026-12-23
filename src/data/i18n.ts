@@ -36,8 +36,14 @@ type Copy = {
   infraKicker: string;
   infraTitle: string;
   infraLead: string;
-  infraHost: string;
-  infraHint: string;
+  infraGroup: string;
+  infraColTriggers: string;
+  infraColLocal: string;
+  infraPrompt: string;
+  infraReplayHint: string;
+  infraClear: string;
+  infraNodeHint: string;
+  infraScenarioGroup: string;
   aboutKicker: string;
   aboutTitle: string;
   aboutLead: string;
@@ -57,13 +63,8 @@ type Copy = {
   stack: string[];
   pillars: { title: string; lead: string }[];
   timeline: { title: string; meta: string }[];
-  infraLayers: {
-    id: string;
-    kicker: string;
-    title: string;
-    lead: string;
-    items: string[];
-  }[];
+  infraNodes: { id: string; title: string; sub: string; role: string }[];
+  infraScenarios: { id: "twitchSub" | "discord" | "wol" | "overlay"; label: string; trace: string[] }[];
   projects: {
     id: string;
     kicker: string;
@@ -103,10 +104,16 @@ export const copy: Record<Locale, Copy> = {
     closeProject: "Close project details",
     privateBadge: "Private / self-hosted",
     infraKicker: "03 / Infra",
-    infraTitle: "Self-hosted architecture.",
-    infraLead: "The home production server behind the bots, dashboard, and public endpoints.",
-    infraHost: "voxxai-srv-01 · Raspberry Pi 5",
-    infraHint: "Hover or select a layer to follow the path.",
+    infraTitle: "Architecture playground.",
+    infraLead: "A conceptual map of how Twitch, Discord, the home server, and the stream setup work together.",
+    infraGroup: "Raspberry Pi 5 · Docker",
+    infraColTriggers: "Triggers",
+    infraColLocal: "Stream setup",
+    infraPrompt: "Click an action to simulate.",
+    infraReplayHint: "Click another action to switch the flow.",
+    infraClear: "Clear",
+    infraNodeHint: "Hover or select a node for its role.",
+    infraScenarioGroup: "Architecture scenarios",
     aboutKicker: "04 / About",
     aboutTitle: "Still Gilian.",
     aboutLead: "Computer Science graduate, Hogeschool Rotterdam, 2026. I now work as a software engineer at Spaux.",
@@ -133,35 +140,24 @@ export const copy: Record<Locale, Copy> = {
       { title: "Spaux", meta: "Software Engineer · Present" },
       { title: "Hogeschool Rotterdam", meta: "BSc Computer Science · 2026" },
     ],
-    infraLayers: [
-      {
-        id: "edge",
-        kicker: "Edge & access",
-        title: "Cloudflare Tunnel and Tailscale",
-        lead: "Public traffic enters through a Cloudflare Tunnel. Private SSH and mesh access stay on Tailscale.",
-        items: ["Cloudflare Tunnel", "Tailscale"],
-      },
-      {
-        id: "runtime",
-        kicker: "Runtime",
-        title: "Six Docker containers",
-        lead: "The Pi runs the bot, dashboard, database, mesh, and relay as separate containers.",
-        items: ["voxxai-bot", "voxxai-twitch-bot", "voxxai-dashboard", "voxxai-postgres", "voxxai-tailscale", "voxxai-wolow-relay"],
-      },
-      {
-        id: "data",
-        kicker: "Data & realtime",
-        title: "PostgreSQL, SSE, EventSub",
-        lead: "State lives in PostgreSQL. The dashboard listens over SSE. Twitch events arrive through EventSub.",
-        items: ["PostgreSQL", "SSE", "Twitch EventSub"],
-      },
-      {
-        id: "delivery",
-        kicker: "Delivery",
-        title: "CI, Snyk, and Pi deploy",
-        lead: "GitHub Actions runs the checks, Snyk covers security, and a passing build deploys to the Pi.",
-        items: ["GitHub Actions CI", "Snyk security checks", "Automated Pi deploy"],
-      },
+    infraNodes: [
+      { id: "twitch", title: "Twitch", sub: "EventSub", role: "Twitch sends live channel events into the home server." },
+      { id: "discord", title: "Discord", sub: "Slash commands", role: "Discord sends slash commands to the Discord bot." },
+      { id: "remote", title: "Remote / Phone", sub: "via Tailscale", role: "A phone or remote device reaches the home server over Tailscale." },
+      { id: "twitchBot", title: "Twitch Bot", sub: "Channel events", role: "The Twitch bot handles channel events and hands them on." },
+      { id: "discordBot", title: "Discord Bot", sub: "Command replies", role: "The Discord bot reads a command, checks stored data, and replies." },
+      { id: "dashboard", title: "Dashboard & SSE", sub: "Live updates", role: "The dashboard pushes live updates to the stream overlays." },
+      { id: "postgres", title: "PostgreSQL", sub: "Stored state", role: "PostgreSQL stores the state the bots and dashboard use." },
+      { id: "tailscale", title: "Tailscale & WoL Relay", sub: "Private access", role: "The relay accepts private remote actions and can wake the stream PC." },
+      { id: "overlays", title: "Stream Overlays", sub: "Live browser sources", role: "Stream overlays receive live updates and feed OBS." },
+      { id: "obs", title: "OBS Studio", sub: "Scenes & alerts", role: "OBS shows the stream overlays and live alerts." },
+      { id: "streamPc", title: "Stream PC", sub: "Wake-on-LAN target", role: "The stream PC runs OBS and is the Wake-on-LAN target." },
+    ],
+    infraScenarios: [
+      { id: "twitchSub", label: "Twitch Sub", trace: ["Twitch EventSub", "PostgreSQL persist", "SSE push", "Stream Overlays", "OBS alert"] },
+      { id: "discord", label: "Discord Command", trace: ["Discord command", "Discord Bot", "PostgreSQL query", "Discord reply"] },
+      { id: "wol", label: "Wake PC (WoL)", trace: ["Remote / Phone", "Stream PC wake"] },
+      { id: "overlay", label: "Overlay Trigger", trace: ["Remote / Phone", "Tailscale relay", "Dashboard & SSE", "Stream Overlays", "OBS Studio"] },
     ],
     projects: [
       {
@@ -227,10 +223,16 @@ export const copy: Record<Locale, Copy> = {
     closeProject: "Projectdetails sluiten",
     privateBadge: "Privé / self-hosted",
     infraKicker: "03 / Infra",
-    infraTitle: "Self-hosted architectuur.",
-    infraLead: "De productie-server thuis achter de bots, het dashboard en de publieke endpoints.",
-    infraHost: "voxxai-srv-01 · Raspberry Pi 5",
-    infraHint: "Wijs een laag aan of selecteer die om het pad te volgen.",
+    infraTitle: "Architectuur-playground.",
+    infraLead: "Een conceptuele kaart van hoe Twitch, Discord, de thuisserver en de streamsetup samenwerken.",
+    infraGroup: "Raspberry Pi 5 · Docker",
+    infraColTriggers: "Triggers",
+    infraColLocal: "Streamsetup",
+    infraPrompt: "Klik op een actie om te simuleren.",
+    infraReplayHint: "Klik op een andere actie om de flow te wisselen.",
+    infraClear: "Wissen",
+    infraNodeHint: "Wijs een node aan of selecteer die voor de rol.",
+    infraScenarioGroup: "Architectuurscenario's",
     aboutKicker: "04 / Over",
     aboutTitle: "Nog steeds Gilian.",
     aboutLead: "Afgestudeerd in Computer Science aan Hogeschool Rotterdam in 2026. Ik werk nu als software engineer bij Spaux.",
@@ -257,35 +259,24 @@ export const copy: Record<Locale, Copy> = {
       { title: "Spaux", meta: "Software Engineer · Heden" },
       { title: "Hogeschool Rotterdam", meta: "BSc Computer Science · 2026" },
     ],
-    infraLayers: [
-      {
-        id: "edge",
-        kicker: "Edge & toegang",
-        title: "Cloudflare Tunnel en Tailscale",
-        lead: "Publiek verkeer komt binnen via een Cloudflare Tunnel. Privé SSH en mesh blijven op Tailscale.",
-        items: ["Cloudflare Tunnel", "Tailscale"],
-      },
-      {
-        id: "runtime",
-        kicker: "Runtime",
-        title: "Zes Docker-containers",
-        lead: "De Pi draait bot, dashboard, database, mesh en relay als aparte containers.",
-        items: ["voxxai-bot", "voxxai-twitch-bot", "voxxai-dashboard", "voxxai-postgres", "voxxai-tailscale", "voxxai-wolow-relay"],
-      },
-      {
-        id: "data",
-        kicker: "Data & realtime",
-        title: "PostgreSQL, SSE, EventSub",
-        lead: "State staat in PostgreSQL. Het dashboard luistert via SSE. Twitch-events komen binnen via EventSub.",
-        items: ["PostgreSQL", "SSE", "Twitch EventSub"],
-      },
-      {
-        id: "delivery",
-        kicker: "Delivery",
-        title: "CI, Snyk en Pi-deploy",
-        lead: "GitHub Actions draait de checks, Snyk dekt security, en een geslaagde build gaat naar de Pi.",
-        items: ["GitHub Actions CI", "Snyk-securitychecks", "Automatische Pi-deploy"],
-      },
+    infraNodes: [
+      { id: "twitch", title: "Twitch", sub: "EventSub", role: "Twitch stuurt live kanaalevents naar de thuisserver." },
+      { id: "discord", title: "Discord", sub: "Slash commands", role: "Discord stuurt slash commands naar de Discord-bot." },
+      { id: "remote", title: "Remote / Phone", sub: "via Tailscale", role: "Een telefoon of remote apparaat bereikt de thuisserver via Tailscale." },
+      { id: "twitchBot", title: "Twitch Bot", sub: "Kanaalevents", role: "De Twitch-bot verwerkt kanaalevents en geeft ze door." },
+      { id: "discordBot", title: "Discord Bot", sub: "Commando-antwoorden", role: "De Discord-bot leest een commando, checkt opgeslagen data en antwoordt." },
+      { id: "dashboard", title: "Dashboard & SSE", sub: "Live updates", role: "Het dashboard stuurt live updates naar de streamoverlays." },
+      { id: "postgres", title: "PostgreSQL", sub: "Opgeslagen state", role: "PostgreSQL bewaart de state die bots en dashboard gebruiken." },
+      { id: "tailscale", title: "Tailscale & WoL Relay", sub: "Privétoegang", role: "De relay neemt privé remote acties aan en kan de stream-pc wekken." },
+      { id: "overlays", title: "Stream Overlays", sub: "Live browserbronnen", role: "Streamoverlays ontvangen live updates en gaan naar OBS." },
+      { id: "obs", title: "OBS Studio", sub: "Scenes & alerts", role: "OBS toont de streamoverlays en live alerts." },
+      { id: "streamPc", title: "Stream PC", sub: "Wake-on-LAN-doel", role: "De stream-pc draait OBS en is het Wake-on-LAN-doel." },
+    ],
+    infraScenarios: [
+      { id: "twitchSub", label: "Twitch Sub", trace: ["Twitch EventSub", "PostgreSQL opslaan", "SSE-push", "Stream Overlays", "OBS-alert"] },
+      { id: "discord", label: "Discord-commando", trace: ["Discord-commando", "Discord Bot", "PostgreSQL-query", "Discord-antwoord"] },
+      { id: "wol", label: "PC wakker maken (WoL)", trace: ["Remote / Phone", "Stream-pc wakker"] },
+      { id: "overlay", label: "Overlay aansturen", trace: ["Remote / Phone", "Tailscale-relay", "Dashboard & SSE", "Stream Overlays", "OBS Studio"] },
     ],
     projects: [
       {
