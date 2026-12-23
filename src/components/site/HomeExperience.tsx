@@ -203,7 +203,7 @@ function HomePageContent({ year }: { year: number }) {
       {langShift ? <span className={`vx-lang-sweep is-${langShift}`} aria-hidden="true" /> : null}
 
       <a className="vx-skip" href="#projects">
-        {t.skip}
+        <ScrambleText text={t.skip} enabled={motionLive} />
       </a>
 
       <header className={`vx-header${scrolled ? " is-scrolled" : ""}`}>
@@ -228,7 +228,7 @@ function HomePageContent({ year }: { year: number }) {
               });
             }}
           >
-            {motionOn ? t.pauseMotion : t.playMotion}
+            <ScrambleText text={motionOn ? t.pauseMotion : t.playMotion} enabled={motionLive} />
           </button>
         </div>
       </header>
@@ -237,21 +237,21 @@ function HomePageContent({ year }: { year: number }) {
         <section className="vx-hero" id="top" aria-labelledby="intro-title">
           <div className="vx-shell vx-hero-grid">
             <Reveal className="vx-hero-copy">
-              <p className="vx-kicker">{t.heroKicker}</p>
+              <p className="vx-kicker"><ScrambleText text={t.heroKicker} enabled={motionLive} /></p>
               <h1 id="intro-title">
                 <ScrambleText text={t.heroTitle} enabled={motionLive} />
               </h1>
-              <p className="vx-lead">{t.heroLead}</p>
+              <p className="vx-lead"><ScrambleText text={t.heroLead} enabled={motionLive} /></p>
               <div className="vx-actions">
                 <MagneticLink href="#projects" className="vx-btn vx-btn-primary">
-                  {t.ctaProjects} <ArrowDownRight size={18} aria-hidden="true" />
+                  <ScrambleText text={t.ctaProjects} enabled={motionLive} /> <ArrowDownRight size={18} aria-hidden="true" />
                 </MagneticLink>
                 <MagneticLink href="#about" className="vx-btn">
-                  {t.ctaAbout} <ArrowDownRight size={16} aria-hidden="true" />
+                  <ScrambleText text={t.ctaAbout} enabled={motionLive} /> <ArrowDownRight size={16} aria-hidden="true" />
                 </MagneticLink>
                 <MagneticLink href="https://github.com/voxxai" className="vx-btn" external>
                   <SocialIcon id="github" />
-                  {t.ctaGithub} <ArrowUpRight size={16} aria-hidden="true" />
+                  <ScrambleText text={t.ctaGithub} enabled={motionLive} /> <ArrowUpRight size={16} aria-hidden="true" />
                 </MagneticLink>
               </div>
             </Reveal>
@@ -267,7 +267,7 @@ function HomePageContent({ year }: { year: number }) {
                     sizes="(max-width:760px) 70vw, 42vw"
                     className="vx-portrait-image"
                   />
-                  <span className="vx-portrait-tag">{t.portraitTag}</span>
+                  <span className="vx-portrait-tag"><ScrambleText text={t.portraitTag} enabled={motionLive} /></span>
                 </div>
               </BeamBorder>
             </TiltHero>
@@ -278,12 +278,12 @@ function HomePageContent({ year }: { year: number }) {
           <div className="vx-shell">
             <Reveal className="vx-section-head">
               <div>
-                <p className="vx-kicker">{t.projectsKicker}</p>
+                <p className="vx-kicker"><ScrambleText text={t.projectsKicker} enabled={motionLive} /></p>
                 <h2 id="projects-title">
                   <ScrambleText text={t.projectsTitle} enabled={motionLive} />
                 </h2>
               </div>
-              <p>{t.projectsLead}</p>
+              <p><ScrambleText text={t.projectsLead} enabled={motionLive} /></p>
             </Reveal>
 
             <LayoutGroup>
@@ -296,15 +296,15 @@ function HomePageContent({ year }: { year: number }) {
                       layoutId={`project-${project.id}`}
                       onClick={() => setDetailId(project.id)}
                     >
-                      <p className="vx-card-kicker">{project.kicker}</p>
-                      <h3 id={`${project.id}-title`}>{project.title}</h3>
-                      <p>{project.summary}</p>
+                      <p className="vx-card-kicker"><ScrambleText text={project.kicker} enabled={motionLive} /></p>
+                      <h3 id={`${project.id}-title`}><ScrambleText text={project.title} enabled={motionLive} /></h3>
+                      <p><ScrambleText text={project.summary} enabled={motionLive} /></p>
                       <ul className="vx-tags">
                         {project.tags.map((tag) => (
                           <li key={tag}>{tag}</li>
                         ))}
                       </ul>
-                      <span className="vx-open-hint">{t.inspect}</span>
+                      <span className="vx-open-hint"><ScrambleText text={t.inspect} enabled={motionLive} /></span>
                     </motion.button>
                   </SpotlightCard>
                 ))}
@@ -327,15 +327,15 @@ function HomePageContent({ year }: { year: number }) {
                         <X size={16} aria-hidden="true" />
                       </button>
                     </form>
-                    <p className="vx-kicker">{detail.kicker}</p>
-                    <h2 id="project-dialog-title">{detail.title}</h2>
-                    <p className="vx-lead">{detail.description}</p>
+                    <p className="vx-kicker"><ScrambleText text={detail.kicker} enabled={motionLive} /></p>
+                    <h2 id="project-dialog-title"><ScrambleText text={detail.title} enabled={motionLive} /></h2>
+                    <p className="vx-lead"><ScrambleText text={detail.description} enabled={motionLive} /></p>
                     <ul className="vx-highlights">
                       {detail.highlights.map((item) => (
-                        <li key={item}>{item}</li>
+                        <li key={item}><ScrambleText text={item} enabled={motionLive} /></li>
                       ))}
                     </ul>
-                    <p className="vx-note">{detail.note}</p>
+                    <p className="vx-note"><ScrambleText text={detail.note} enabled={motionLive} /></p>
                     <ul className="vx-tags">
                       {detail.tags.map((tag) => (
                         <li key={tag}>{tag}</li>
@@ -343,10 +343,10 @@ function HomePageContent({ year }: { year: number }) {
                     </ul>
                     {detail.href ? (
                       <a className="vx-btn" href={detail.href} target="_blank" rel="noreferrer">
-                        {detail.hrefLabel} <ArrowUpRight size={16} aria-hidden="true" />
+                        <ScrambleText text={detail.hrefLabel ?? ""} enabled={motionLive} /> <ArrowUpRight size={16} aria-hidden="true" />
                       </a>
                     ) : (
-                      <p className="vx-private">{t.privateBadge}</p>
+                      <p className="vx-private"><ScrambleText text={t.privateBadge} enabled={motionLive} /></p>
                     )}
                   </motion.div>
                 ) : null}
@@ -359,12 +359,12 @@ function HomePageContent({ year }: { year: number }) {
           <div className="vx-shell">
             <Reveal className="vx-section-head">
               <div>
-                <p className="vx-kicker">{t.infraKicker}</p>
+                <p className="vx-kicker"><ScrambleText text={t.infraKicker} enabled={motionLive} /></p>
                 <h2 id="infra-title">
                   <ScrambleText text={t.infraTitle} enabled={motionLive} />
                 </h2>
               </div>
-              <p>{t.infraLead}</p>
+              <p><ScrambleText text={t.infraLead} enabled={motionLive} /></p>
             </Reveal>
             <InfraPlayground motionEnabled={motionOn && !reduce} />
           </div>
@@ -373,32 +373,32 @@ function HomePageContent({ year }: { year: number }) {
         <section className="vx-section" id="about" aria-labelledby="about-title">
           <div className="vx-shell vx-about-grid">
             <Reveal>
-              <p className="vx-kicker">{t.aboutKicker}</p>
+              <p className="vx-kicker"><ScrambleText text={t.aboutKicker} enabled={motionLive} /></p>
               <h2 id="about-title">
                 <ScrambleText text={t.aboutTitle} enabled={motionLive} />
               </h2>
-              <p className="vx-lead">{t.aboutLead}</p>
-              <p className="vx-card-kicker vx-stack-label">{t.pillarsTitle}</p>
+              <p className="vx-lead"><ScrambleText text={t.aboutLead} enabled={motionLive} /></p>
+              <p className="vx-card-kicker vx-stack-label"><ScrambleText text={t.pillarsTitle} enabled={motionLive} /></p>
               <ul className="vx-pillars">
                 {t.pillars.map((pillar) => (
                   <li key={pillar.title}>
-                    <strong>{pillar.title}</strong>
-                    <span>{pillar.lead}</span>
+                    <strong><ScrambleText text={pillar.title} enabled={motionLive} /></strong>
+                    <span><ScrambleText text={pillar.lead} enabled={motionLive} /></span>
                   </li>
                 ))}
               </ul>
-              <p className="vx-card-kicker vx-stack-label">{t.timelineTitle}</p>
+              <p className="vx-card-kicker vx-stack-label"><ScrambleText text={t.timelineTitle} enabled={motionLive} /></p>
               <ol className="vx-timeline">
                 {t.timeline.map((item) => (
                   <li key={item.title}>
-                    <strong>{item.title}</strong>
+                    <strong><ScrambleText text={item.title} enabled={motionLive} /></strong>
                     {item.roles.map((role) => (
-                      <span key={role}>{keepTimelinePhrases(role)}</span>
+                      <span key={role}><ScrambleText text={keepTimelinePhrases(role)} enabled={motionLive} /></span>
                     ))}
                   </li>
                 ))}
               </ol>
-              <p className="vx-card-kicker vx-stack-label">{t.stackTitle}</p>
+              <p className="vx-card-kicker vx-stack-label"><ScrambleText text={t.stackTitle} enabled={motionLive} /></p>
               <ul className="vx-tags">
                 {t.stack.map((item) => (
                   <li key={item}>{item}</li>
@@ -407,9 +407,9 @@ function HomePageContent({ year }: { year: number }) {
             </Reveal>
             <SpotlightCard labelledBy="contact-title">
               <div id="contact">
-                <p className="vx-card-kicker">{t.navContact}</p>
-                <h3 id="contact-title">{t.contactTitle}</h3>
-                <p>{t.contactLead}</p>
+                <p className="vx-card-kicker"><ScrambleText text={t.navContact} enabled={motionLive} /></p>
+                <h3 id="contact-title"><ScrambleText text={t.contactTitle} enabled={motionLive} /></h3>
+                <p><ScrambleText text={t.contactLead} enabled={motionLive} /></p>
                 <div className="vx-contact-row">
                   <a className="vx-email" href={`mailto:${contactEmail}`}>
                     {contactEmail} <ArrowUpRight size={18} aria-hidden="true" />
@@ -420,10 +420,10 @@ function HomePageContent({ year }: { year: number }) {
                     label={copied ? t.emailCopied : t.copyEmail}
                   >
                     <Copy size={16} aria-hidden="true" />
-                    {copied ? t.copied : t.copyEmail}
+                    <ScrambleText text={copied ? t.copied : t.copyEmail} enabled={motionLive} />
                   </MagneticButton>
                 </div>
-                <p className="vx-card-kicker vx-stack-label">{t.socialsTitle}</p>
+                <p className="vx-card-kicker vx-stack-label"><ScrambleText text={t.socialsTitle} enabled={motionLive} /></p>
                 <div className="vx-contact-socials">
                   {socials.map((item) => (
                     <MagneticLink
@@ -451,9 +451,9 @@ function HomePageContent({ year }: { year: number }) {
             © {year} {t.footerMark}
           </span>
           <a href="/privacy.html" lang="nl">
-            {t.privacy}
+            <ScrambleText text={t.privacy} enabled={motionLive} />
           </a>
-          <a href="#top">{t.backTop}</a>
+          <a href="#top"><ScrambleText text={t.backTop} enabled={motionLive} /></a>
         </div>
       </footer>
 
@@ -461,6 +461,7 @@ function HomePageContent({ year }: { year: number }) {
         items={t.sections.map((section) => ({ id: section.id, label: section.label, href: `#${section.id}` }))}
         active={active}
         label={t.dockLabel}
+        scramble={motionLive}
       />
     </div>
   );

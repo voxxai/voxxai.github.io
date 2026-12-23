@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/components/site/LanguageProvider";
+import { ScrambleText } from "@/components/site/primitives";
 
 const NODE_IDS = [
   "twitch",
@@ -70,8 +71,8 @@ const SCENARIOS: Record<
     tone: "red",
     pulse: "obs",
     hops: [
-      { from: "remote", to: "tailscale", edge: "remote-tail" },
-      { from: "tailscale", to: "dashboard", edge: "tail-dash" },
+      { from: "twitch", to: "twitchBot", edge: "twitch-bot" },
+      { from: "twitchBot", to: "dashboard", edge: "twitch-dash" },
       { from: "dashboard", to: "overlays", edge: "dash-overlays" },
       { from: "overlays", to: "obs", edge: "overlays-obs" },
     ],
@@ -169,6 +170,10 @@ export function InfraPlayground({ motionEnabled }: { motionEnabled: boolean }) {
     setOrb(null);
   }
 
+  function traceCount(id: ScenarioId) {
+    return t.infraScenarios.find((item) => item.id === id)?.trace.length ?? SCENARIOS[id].hops.length;
+  }
+
   function showStatic(id: ScenarioId) {
     const flow = SCENARIOS[id];
     const nodes = new Set<NodeId>();
@@ -178,7 +183,7 @@ export function InfraPlayground({ motionEnabled }: { motionEnabled: boolean }) {
     });
     setActiveNodes(Array.from(nodes));
     setActiveEdges(Array.from(new Set(flow.hops.map((hop) => hop.edge))));
-    setTraceStep(flow.hops.length);
+    setTraceStep(traceCount(id));
     setPulse(flow.pulse);
     setOrb(null);
   }
@@ -197,14 +202,17 @@ export function InfraPlayground({ motionEnabled }: { motionEnabled: boolean }) {
     }
 
     const flow = SCENARIOS[id];
+    const steps = traceCount(id);
+    const startsLit = steps === flow.hops.length + 1;
     const runId = runRef.current;
     let hopIndex = 0;
+    if (startsLit) setTraceStep(1);
 
     const runHop = () => {
       if (runRef.current !== runId) return;
       const hop = flow.hops[hopIndex];
       if (!hop) {
-        setTraceStep(flow.hops.length);
+        setTraceStep(steps);
         setPulse(flow.pulse);
         setOrb(null);
         return;
@@ -231,8 +239,8 @@ export function InfraPlayground({ motionEnabled }: { motionEnabled: boolean }) {
           return;
         }
         setActiveNodes((current) => (current.includes(hop.to) ? current : [...current, hop.to]));
-        setTraceStep(hopIndex + 1);
         hopIndex += 1;
+        setTraceStep(startsLit ? hopIndex + 1 : hopIndex);
         runHop();
       };
       frameRef.current = requestAnimationFrame(tick);
@@ -271,7 +279,7 @@ export function InfraPlayground({ motionEnabled }: { motionEnabled: boolean }) {
             aria-pressed={scenario === item.id}
             onClick={() => play(item.id)}
           >
-            {item.label}
+            <ScrambleText text={item.label} enabled={motionEnabled} />
           </button>
         ))}
         <button
@@ -286,10 +294,12 @@ export function InfraPlayground({ motionEnabled }: { motionEnabled: boolean }) {
             setPulse(null);
           }}
         >
-          {t.infraClear}
+          <ScrambleText text={t.infraClear} enabled={motionEnabled} />
         </button>
       </div>
-      <p className="vx-note">{scenario ? t.infraReplayHint : t.infraPrompt}</p>
+      <p className="vx-note">
+        <ScrambleText text={scenario ? t.infraReplayHint : t.infraPrompt} enabled={motionEnabled} />
+      </p>
 
       <div className="vx-play-stage" ref={stageRef}>
         <svg className="vx-play-wires" aria-hidden="true">
@@ -312,7 +322,7 @@ export function InfraPlayground({ motionEnabled }: { motionEnabled: boolean }) {
         </svg>
 
         <div className="vx-play-col">
-          <p className="vx-card-kicker">{t.infraColTriggers}</p>
+          <p className="vx-card-kicker"><ScrambleText text={t.infraColTriggers} enabled={motionEnabled} /></p>
           {(["twitch", "discord", "remote"] as NodeId[]).map((id) => (
             <NodeButton
               key={id}
@@ -322,12 +332,13 @@ export function InfraPlayground({ motionEnabled }: { motionEnabled: boolean }) {
               active={activeNodes.includes(id)}
               pulse={pulse === id}
               onFocus={() => setFocusNode(id)}
+              scramble={motionEnabled}
             />
           ))}
         </div>
 
         <div className="vx-play-pi">
-          <p className="vx-card-kicker">{t.infraGroup}</p>
+          <p className="vx-card-kicker"><ScrambleText text={t.infraGroup} enabled={motionEnabled} /></p>
           {(["twitchBot", "discordBot", "dashboard", "postgres", "tailscale"] as NodeId[]).map((id) => (
             <NodeButton
               key={id}
@@ -337,12 +348,13 @@ export function InfraPlayground({ motionEnabled }: { motionEnabled: boolean }) {
               active={activeNodes.includes(id)}
               pulse={pulse === id}
               onFocus={() => setFocusNode(id)}
+              scramble={motionEnabled}
             />
           ))}
         </div>
 
         <div className="vx-play-pc">
-          <p className="vx-card-kicker">{t.infraColLocal}</p>
+          <p className="vx-card-kicker"><ScrambleText text={t.infraColLocal} enabled={motionEnabled} /></p>
           <NodeButton
             id="streamPc"
             title={nodeCopy.streamPc.title}
@@ -350,6 +362,7 @@ export function InfraPlayground({ motionEnabled }: { motionEnabled: boolean }) {
             active={activeNodes.includes("streamPc")}
             pulse={pulse === "streamPc"}
             onFocus={() => setFocusNode("streamPc")}
+            scramble={motionEnabled}
           />
           {(["overlays", "obs"] as NodeId[]).map((id) => (
             <NodeButton
@@ -360,19 +373,21 @@ export function InfraPlayground({ motionEnabled }: { motionEnabled: boolean }) {
               active={activeNodes.includes(id)}
               pulse={pulse === id}
               onFocus={() => setFocusNode(id)}
+              scramble={motionEnabled}
             />
           ))}
         </div>
       </div>
 
       <p className="vx-play-role" role="status">
-        {focusNode ? nodeCopy[focusNode].role : t.infraNodeHint}
+        <ScrambleText text={focusNode ? nodeCopy[focusNode].role : t.infraNodeHint} enabled={motionEnabled} />
       </p>
 
       <ol className="vx-play-trace" aria-live="polite">
         {(trace.length ? trace : [t.infraPrompt]).map((step, index) => (
           <li key={step} className={trace.length && index < traceStep ? "is-done" : undefined}>
-            {trace.length ? `${index + 1}. ${step}` : step}
+            {trace.length ? `${index + 1}. ` : null}
+            <ScrambleText text={step} enabled={motionEnabled} />
           </li>
         ))}
       </ol>
@@ -387,6 +402,7 @@ function NodeButton({
   active,
   pulse,
   onFocus,
+  scramble,
 }: {
   id: NodeId;
   title: string;
@@ -394,6 +410,7 @@ function NodeButton({
   active: boolean;
   pulse: boolean;
   onFocus: () => void;
+  scramble: boolean;
 }) {
   return (
     <button
@@ -404,8 +421,8 @@ function NodeButton({
       onFocus={onFocus}
       onClick={onFocus}
     >
-      <strong>{title}</strong>
-      <span>{sub}</span>
+      <strong><ScrambleText text={title} enabled={scramble} /></strong>
+      <span><ScrambleText text={sub} enabled={scramble} /></span>
     </button>
   );
 }

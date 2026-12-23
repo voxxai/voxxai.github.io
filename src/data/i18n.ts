@@ -164,7 +164,7 @@ export const copy: Record<Locale, Copy> = {
       { id: "twitchSub", label: "Twitch Sub", trace: ["Twitch EventSub", "PostgreSQL persist", "SSE push", "Stream Overlays", "OBS alert"] },
       { id: "discord", label: "Discord Command", trace: ["Discord command", "Discord Bot", "PostgreSQL query", "Discord reply"] },
       { id: "wol", label: "Wake PC (WoL)", trace: ["Remote / Phone", "Stream PC wake"] },
-      { id: "overlay", label: "Overlay Trigger", trace: ["Remote / Phone", "Tailscale relay", "Dashboard & SSE", "Stream Overlays", "OBS Studio"] },
+      { id: "overlay", label: "Overlay Trigger", trace: ["Twitch", "Twitch Bot", "Dashboard & SSE", "Stream Overlays", "OBS Studio"] },
     ],
     projects: [
       {
@@ -290,7 +290,7 @@ export const copy: Record<Locale, Copy> = {
       { id: "twitchSub", label: "Twitch Sub", trace: ["Twitch EventSub", "PostgreSQL opslaan", "SSE-push", "Stream Overlays", "OBS-alert"] },
       { id: "discord", label: "Discord-commando", trace: ["Discord-commando", "Discord Bot", "PostgreSQL-query", "Discord-antwoord"] },
       { id: "wol", label: "PC wakker maken (WoL)", trace: ["Remote / Phone", "Stream-pc wakker"] },
-      { id: "overlay", label: "Overlay aansturen", trace: ["Remote / Phone", "Tailscale-relay", "Dashboard & SSE", "Stream Overlays", "OBS Studio"] },
+      { id: "overlay", label: "Overlay aansturen", trace: ["Twitch", "Twitch Bot", "Dashboard & SSE", "Stream Overlays", "OBS Studio"] },
     ],
     projects: [
       {

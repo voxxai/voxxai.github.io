@@ -40,6 +40,15 @@ h1, h2, h3 { text-wrap: balance; }
 img { max-width: 100%; }
 ::selection { background: var(--vox-gold); color: var(--vox-ink); }
 :focus-visible { outline: 2px solid var(--vox-gold); outline-offset: 3px; }
+.vx-scramble {
+  display: inline-grid;
+  max-width: 100%;
+}
+.vx-scramble-sizer,
+.vx-scramble-live {
+  grid-area: 1 / 1;
+}
+.vx-scramble-sizer { visibility: hidden; }
 .sr-only {
   position: absolute;
   width: 1px;
@@ -642,8 +651,13 @@ img { max-width: 100%; }
   font-size: 0.78rem;
 }
 .vx-play-trace li.is-done {
-  border-color: rgba(232, 184, 74, 0.4);
+  border-color: rgba(232, 184, 74, 0.55);
   color: var(--vox-text);
+  box-shadow: 0 0 0 1px rgba(255, 31, 61, 0.18);
+}
+.vx-play-trace li.is-done:last-child {
+  border-color: var(--vox-gold);
+  color: var(--vox-gold);
 }
 .vx-pillars,
 .vx-timeline {

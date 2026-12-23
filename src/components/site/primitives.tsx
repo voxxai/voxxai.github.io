@@ -16,6 +16,44 @@ export function ShinyText({ children, className = "" }: { children: ReactNode; c
   return <span className={`vx-shiny ${className}`}>{children}</span>;
 }
 
+const SCRAMBLE_GLYPHS = "VOXXAICASTLE0123456789";
+const SCRAMBLE_MS = 380;
+
+type ScrambleJob = {
+  text: string;
+  seed: number;
+  started: number;
+  setDisplay: (value: string) => void;
+};
+
+const scrambleJobs = new Set<ScrambleJob>();
+let scrambleFrame = 0;
+
+function keepScrambleChar(char: string) {
+  return char === " " || /[.,:;!?·–—/&'"’()-]/.test(char);
+}
+
+function scrambleFrameText(text: string, progress: number, seed: number) {
+  const revealed = Math.floor(progress * text.length);
+  return text
+    .split("")
+    .map((char, index) => {
+      if (keepScrambleChar(char) || index < revealed) return char;
+      return SCRAMBLE_GLYPHS[(seed + index + Math.floor(progress * 24)) % SCRAMBLE_GLYPHS.length];
+    })
+    .join("");
+}
+
+function pumpScramble(now: number) {
+  scrambleFrame = 0;
+  for (const job of Array.from(scrambleJobs)) {
+    const progress = Math.min(1, (now - job.started) / SCRAMBLE_MS);
+    job.setDisplay(progress >= 1 ? job.text : scrambleFrameText(job.text, progress, job.seed));
+    if (progress >= 1) scrambleJobs.delete(job);
+  }
+  if (scrambleJobs.size) scrambleFrame = requestAnimationFrame(pumpScramble);
+}
+
 export function ScrambleText({
   text,
   className = "",
@@ -27,39 +65,44 @@ export function ScrambleText({
 }) {
   const reduce = useReducedMotion();
   const motionOn = enabled && !reduce;
+  const [seen, setSeen] = useState(text);
   const [display, setDisplay] = useState(text);
 
+  if (text !== seen) {
+    setSeen(text);
+    setDisplay(motionOn ? scrambleFrameText(text, 0, text.length) : text);
+  }
+
+  const lastText = useRef(text);
+
   useEffect(() => {
-    if (!motionOn) return;
-    const glyphs = "VOXXAICASTLE0123456789";
-    let frame = 0;
-    const total = 12;
-    const tick = () => {
-      frame += 1;
-      setDisplay(
-        text
-          .split("")
-          .map((char, index) => {
-            if (char === " " || char === "." || char === ",") return char;
-            if (index < (frame / total) * text.length) return text[index];
-            return glyphs[(frame + index) % glyphs.length];
-          })
-          .join(""),
-      );
-      if (frame >= total) window.clearInterval(timer);
+    const changed = lastText.current !== text;
+    lastText.current = text;
+    if (!changed || !motionOn) return;
+    const job: ScrambleJob = {
+      text,
+      seed: text.length,
+      started: performance.now(),
+      setDisplay,
     };
-    const timer = window.setInterval(tick, 24);
-    const start = window.setTimeout(tick, 0);
+    scrambleJobs.add(job);
+    if (!scrambleFrame) scrambleFrame = requestAnimationFrame(pumpScramble);
     return () => {
-      window.clearInterval(timer);
-      window.clearTimeout(start);
+      scrambleJobs.delete(job);
     };
   }, [motionOn, text]);
 
+  const visible = motionOn ? display : text;
+
   return (
-    <span className={className}>
+    <span className={`vx-scramble ${className}`.trim()}>
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{motionOn ? display : text}</span>
+      <span className="vx-scramble-sizer" aria-hidden="true">
+        {text}
+      </span>
+      <span className="vx-scramble-live" aria-hidden="true">
+        {visible}
+      </span>
     </span>
   );
 }
@@ -341,10 +384,12 @@ export function MagnifyDock({
   items,
   active,
   label,
+  scramble = true,
 }: {
   items: { id: string; label: string; href: string }[];
   active: string;
   label: string;
+  scramble?: boolean;
 }) {
   const reduce = useReducedMotion();
   const mouseX = useMotionValue(9999);
@@ -358,7 +403,14 @@ export function MagnifyDock({
         onMouseLeave={() => mouseX.set(9999)}
       >
         {items.map((item) => (
-          <DockLink key={item.id} item={item} active={active === item.id} mouseX={mouseX} reduce={Boolean(reduce)} />
+          <DockLink
+            key={item.id}
+            item={item}
+            active={active === item.id}
+            mouseX={mouseX}
+            reduce={Boolean(reduce)}
+            scramble={scramble}
+          />
         ))}
       </nav>
     </div>
@@ -370,11 +422,13 @@ function DockLink({
   active,
   mouseX,
   reduce,
+  scramble,
 }: {
   item: { id: string; label: string; href: string };
   active: boolean;
   mouseX: ReturnType<typeof useMotionValue<number>>;
   reduce: boolean;
+  scramble: boolean;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const scale = useSpring(1, { stiffness: 320, damping: 22 });
@@ -399,7 +453,7 @@ function DockLink({
         aria-current={active ? "location" : undefined}
         style={{ scale }}
       >
-        {item.label}
+        <ScrambleText text={item.label} enabled={scramble} />
       </motion.a>
     </Tooltip>
   );
