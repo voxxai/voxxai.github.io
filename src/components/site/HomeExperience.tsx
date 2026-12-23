@@ -159,12 +159,6 @@ function HomePageContent({ year }: { year: number }) {
 
       <header className={`vx-header${scrolled ? " is-scrolled" : ""}`}>
         <Wordmark />
-        <nav aria-label={t.navPrimary}>
-          <a href="#projects">{t.navProjects}</a>
-          <a href="#stream">{t.navStream}</a>
-          <a href="#about">{t.navAbout}</a>
-          <a href="#contact">{t.navContact}</a>
-        </nav>
         <div className="vx-header-meta">
           <LanguageSwitch />
           <span className="vx-status-pill">

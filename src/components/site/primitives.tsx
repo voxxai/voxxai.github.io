@@ -366,7 +366,7 @@ function DockLink({
       if (!node) return;
       const rect = node.getBoundingClientRect();
       const dist = Math.abs(value - (rect.left + rect.width / 2));
-      scale.set(dist > 120 ? 1 : 1 + (1 - dist / 120) * 0.32);
+      scale.set(dist > 120 ? 1 : 1 + (1 - dist / 120) * 0.12);
     });
   }, [mouseX, reduce, scale]);
 

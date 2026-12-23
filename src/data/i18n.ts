@@ -13,10 +13,6 @@ export function detectBrowserLocale(language: string): Locale {
 
 type Copy = {
   skip: string;
-  navPrimary: string;
-  navProjects: string;
-  navStream: string;
-  navAbout: string;
   navContact: string;
   pauseMotion: string;
   playMotion: string;
@@ -97,10 +93,6 @@ type Copy = {
 export const copy: Record<Locale, Copy> = {
   en: {
     skip: "Skip to projects",
-    navPrimary: "Primary",
-    navProjects: "Projects",
-    navStream: "Stream",
-    navAbout: "About",
     navContact: "Contact",
     pauseMotion: "Pause motion",
     playMotion: "Play motion",
@@ -199,14 +191,11 @@ export const copy: Record<Locale, Copy> = {
       { id: "stream", label: "Stream" },
       { id: "offclock", label: "Off clock" },
       { id: "about", label: "About" },
+      { id: "contact", label: "Contact" },
     ],
   },
   nl: {
     skip: "Ga naar projecten",
-    navPrimary: "Hoofdmenu",
-    navProjects: "Projecten",
-    navStream: "Stream",
-    navAbout: "Over",
     navContact: "Contact",
     pauseMotion: "Pauzeer beweging",
     playMotion: "Speel beweging",
@@ -305,6 +294,7 @@ export const copy: Record<Locale, Copy> = {
       { id: "stream", label: "Stream" },
       { id: "offclock", label: "Vrij" },
       { id: "about", label: "Over" },
+      { id: "contact", label: "Contact" },
     ],
   },
 };
