@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { ArrowDownRight, ArrowUpRight, Copy, Mail, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Copy, X } from "lucide-react";
 import { locales } from "@/data/i18n";
 import { sectionIds, type SectionId } from "@/data/sections";
-import { contactEmail, socials, twitchUrl } from "@/data/socials";
+import { contactEmail, socials } from "@/data/socials";
 import { LanguageProvider, useLanguage } from "@/components/site/LanguageProvider";
 import { SocialIcon } from "@/components/site/SocialIcon";
 import {
@@ -97,6 +97,7 @@ function HomePageContent({ year }: { year: number }) {
   const [motionOn, setMotionOn] = useState(true);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [infraLayer, setInfraLayer] = useState(t.infraLayers[0]?.id ?? "edge");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const detail = t.projects.find((project) => project.id === detailId) ?? null;
 
@@ -108,23 +109,28 @@ function HomePageContent({ year }: { year: number }) {
   }, []);
 
   useEffect(() => {
-    const nodes = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((node): node is HTMLElement => Boolean(node));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        const id = visible?.target.id;
-        if (id && sectionIds.includes(id as SectionId)) {
-          setActive(id as SectionId);
-        }
-      },
-      { rootMargin: "-35% 0px -45% 0px", threshold: [0.15, 0.35, 0.6] },
-    );
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+    const updateActive = () => {
+      const doc = document.documentElement;
+      const atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 64;
+      if (atBottom) {
+        setActive("about");
+        return;
+      }
+      const marker = window.innerHeight * 0.38;
+      let current: SectionId = "top";
+      for (const id of sectionIds) {
+        const node = document.getElementById(id);
+        if (node && node.getBoundingClientRect().top <= marker) current = id;
+      }
+      setActive(current);
+    };
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive);
+    return () => {
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+    };
   }, []);
 
   useEffect(() => {
@@ -190,11 +196,12 @@ function HomePageContent({ year }: { year: number }) {
                 <MagneticLink href="#projects" className="vx-btn vx-btn-primary">
                   {t.ctaProjects} <ArrowDownRight size={18} aria-hidden="true" />
                 </MagneticLink>
-                <MagneticLink href={twitchUrl} className="vx-btn" external>
-                  {t.ctaTwitch} <ArrowUpRight size={16} aria-hidden="true" />
+                <MagneticLink href="#about" className="vx-btn">
+                  {t.ctaAbout} <ArrowDownRight size={16} aria-hidden="true" />
                 </MagneticLink>
-                <MagneticLink href={`mailto:${contactEmail}`} className="vx-btn">
-                  {t.ctaContact} <ArrowUpRight size={16} aria-hidden="true" />
+                <MagneticLink href="https://github.com/voxxai" className="vx-btn" external>
+                  <SocialIcon id="github" />
+                  {t.ctaGithub} <ArrowUpRight size={16} aria-hidden="true" />
                 </MagneticLink>
               </div>
             </Reveal>
@@ -271,6 +278,11 @@ function HomePageContent({ year }: { year: number }) {
                     <p className="vx-kicker">{detail.kicker}</p>
                     <h2 id="project-dialog-title">{detail.title}</h2>
                     <p className="vx-lead">{detail.description}</p>
+                    <ul className="vx-highlights">
+                      {detail.highlights.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
                     <p className="vx-note">{detail.note}</p>
                     <ul className="vx-tags">
                       {detail.tags.map((tag) => (
@@ -291,77 +303,40 @@ function HomePageContent({ year }: { year: number }) {
           </div>
         </section>
 
-        <section className="vx-section" id="stream" aria-labelledby="stream-title">
+        <section className="vx-section" id="infra" aria-labelledby="infra-title">
           <div className="vx-shell">
             <Reveal className="vx-section-head">
               <div>
-                <p className="vx-kicker">{t.streamKicker}</p>
-                <h2 id="stream-title">{t.streamTitle}</h2>
+                <p className="vx-kicker">{t.infraKicker}</p>
+                <h2 id="infra-title">{t.infraTitle}</h2>
               </div>
-              <p>{t.streamLead}</p>
+              <p>{t.infraLead}</p>
             </Reveal>
-            <SpotlightCard className="vx-stream-card" labelledBy="twitch-card-title">
-              <div>
-                <p className="vx-card-kicker">voxxaii</p>
-                <h3 id="twitch-card-title">{t.twitchCardTitle}</h3>
-                <p>{t.twitchCardLead}</p>
-              </div>
-              <MagneticLink href={twitchUrl} className="vx-btn vx-btn-primary" external>
-                {t.watchTwitch} <ArrowUpRight size={16} aria-hidden="true" />
-              </MagneticLink>
-            </SpotlightCard>
-            <div className="vx-socials vx-socials-wide">
-              <p className="vx-card-kicker">{t.socialsTitle}</p>
-              {socials.map((item) => (
-                <MagneticLink
-                  key={item.id}
-                  href={item.href}
-                  className="vx-social"
-                  external
-                  strength={0.08}
-                  maxTravel={4}
-                >
-                  <SocialIcon id={item.id} />
-                  {item.label}
-                </MagneticLink>
+            <p className="vx-infra-host">{t.infraHost}</p>
+            <p className="vx-note">{t.infraHint}</p>
+            <div className="vx-infra" role="list">
+              {t.infraLayers.map((layer, index) => (
+                <div className="vx-infra-step" key={layer.id} role="listitem">
+                  {index > 0 ? <span className="vx-infra-line" aria-hidden="true" /> : null}
+                  <button
+                    type="button"
+                    className={`vx-infra-card${infraLayer === layer.id ? " is-active" : ""}`}
+                    aria-pressed={infraLayer === layer.id}
+                    onMouseEnter={() => setInfraLayer(layer.id)}
+                    onFocus={() => setInfraLayer(layer.id)}
+                    onClick={() => setInfraLayer(layer.id)}
+                  >
+                    <span className="vx-card-kicker">{layer.kicker}</span>
+                    <strong>{layer.title}</strong>
+                    <span>{layer.lead}</span>
+                    <span className="vx-infra-items">
+                      {layer.items.map((item) => (
+                        <span key={item}>{item}</span>
+                      ))}
+                    </span>
+                  </button>
+                </div>
               ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="vx-section" id="offclock" aria-labelledby="offclock-title">
-          <div className="vx-shell">
-            <Reveal className="vx-section-head">
-              <div>
-                <p className="vx-kicker">{t.offKicker}</p>
-                <h2 id="offclock-title">{t.offTitle}</h2>
-              </div>
-              <p>{t.offLead}</p>
-            </Reveal>
-            <div className="vx-offclock">
-              <article className="vx-off-card">
-                <Image src="/uriel-reference.webp" alt={t.urielAlt} fill sizes="(max-width:980px) 100vw, 33vw" />
-                <div>
-                  <h3>{t.urielTitle}</h3>
-                  <p>{t.urielLead}</p>
-                  <p className="vx-note">{t.urielNote}</p>
-                </div>
-              </article>
-              <article className="vx-off-card">
-                <Image src="/jinx-arcane.webp" alt={t.jinxAlt} fill sizes="(max-width:980px) 100vw, 33vw" />
-                <div>
-                  <h3>{t.jinxTitle}</h3>
-                  <p>{t.jinxLead}</p>
-                  <p className="vx-note">{t.jinxNote}</p>
-                </div>
-              </article>
-              <article className="vx-off-card">
-                <Image src="/gpf-live.webp" alt={t.musicAlt} fill sizes="(max-width:980px) 100vw, 33vw" />
-                <div>
-                  <h3>{t.musicTitle}</h3>
-                  <p>{t.musicLead}</p>
-                </div>
-              </article>
             </div>
           </div>
         </section>
@@ -372,7 +347,24 @@ function HomePageContent({ year }: { year: number }) {
               <p className="vx-kicker">{t.aboutKicker}</p>
               <h2 id="about-title">{t.aboutTitle}</h2>
               <p className="vx-lead">{t.aboutLead}</p>
-              <p className="vx-muted">{t.aboutFocus}</p>
+              <p className="vx-card-kicker vx-stack-label">{t.pillarsTitle}</p>
+              <ul className="vx-pillars">
+                {t.pillars.map((pillar) => (
+                  <li key={pillar.title}>
+                    <strong>{pillar.title}</strong>
+                    <span>{pillar.lead}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="vx-card-kicker vx-stack-label">{t.timelineTitle}</p>
+              <ol className="vx-timeline">
+                {t.timeline.map((item) => (
+                  <li key={item.title}>
+                    <strong>{item.title}</strong>
+                    <span>{item.meta}</span>
+                  </li>
+                ))}
+              </ol>
               <p className="vx-card-kicker vx-stack-label">{t.stackTitle}</p>
               <ul className="vx-tags">
                 {t.stack.map((item) => (
@@ -398,15 +390,21 @@ function HomePageContent({ year }: { year: number }) {
                     {copied ? t.copied : t.copyEmail}
                   </MagneticButton>
                 </div>
-                <div className="vx-socials">
-                  <MagneticLink href="https://github.com/voxxai" className="vx-social" external strength={0.08} maxTravel={4}>
-                    <SocialIcon id="github" />
-                    {t.github}
-                  </MagneticLink>
-                  <a className="vx-social" href={`mailto:${contactEmail}`}>
-                    <Mail size={16} aria-hidden="true" />
-                    {contactEmail}
-                  </a>
+                <p className="vx-card-kicker vx-stack-label">{t.socialsTitle}</p>
+                <div className="vx-contact-socials">
+                  {socials.map((item) => (
+                    <MagneticLink
+                      key={item.id}
+                      href={item.href}
+                      className="vx-social"
+                      external
+                      strength={0.08}
+                      maxTravel={4}
+                    >
+                      <SocialIcon id={item.id} />
+                      {item.label}
+                    </MagneticLink>
+                  ))}
                 </div>
               </div>
             </SpotlightCard>

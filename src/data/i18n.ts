@@ -23,55 +23,47 @@ type Copy = {
   heroTitle: string;
   heroLead: string;
   ctaProjects: string;
-  ctaTwitch: string;
-  ctaContact: string;
+  ctaAbout: string;
+  ctaGithub: string;
   portraitAlt: string;
   portraitTag: string;
   projectsKicker: string;
   projectsTitle: string;
   projectsLead: string;
   inspect: string;
-  close: string;
   closeProject: string;
   privateBadge: string;
-  openLive: string;
-  streamKicker: string;
-  streamTitle: string;
-  streamLead: string;
-  twitchCardTitle: string;
-  twitchCardLead: string;
-  watchTwitch: string;
-  socialsTitle: string;
-  offKicker: string;
-  offTitle: string;
-  offLead: string;
-  urielTitle: string;
-  urielLead: string;
-  urielNote: string;
-  urielAlt: string;
-  jinxTitle: string;
-  jinxLead: string;
-  jinxNote: string;
-  jinxAlt: string;
-  musicTitle: string;
-  musicLead: string;
-  musicAlt: string;
+  infraKicker: string;
+  infraTitle: string;
+  infraLead: string;
+  infraHost: string;
+  infraHint: string;
   aboutKicker: string;
   aboutTitle: string;
   aboutLead: string;
-  aboutFocus: string;
+  pillarsTitle: string;
+  timelineTitle: string;
   stackTitle: string;
   contactTitle: string;
   contactLead: string;
   copyEmail: string;
   copied: string;
   emailCopied: string;
-  github: string;
+  socialsTitle: string;
   privacy: string;
   backTop: string;
   dockLabel: string;
   footerMark: string;
   stack: string[];
+  pillars: { title: string; lead: string }[];
+  timeline: { title: string; meta: string }[];
+  infraLayers: {
+    id: string;
+    kicker: string;
+    title: string;
+    lead: string;
+    items: string[];
+  }[];
   projects: {
     id: string;
     kicker: string;
@@ -79,6 +71,7 @@ type Copy = {
     summary: string;
     description: string;
     note: string;
+    highlights: string[];
     tags: string[];
     href?: string;
     hrefLabel?: string;
@@ -95,79 +88,111 @@ export const copy: Record<Locale, Copy> = {
     langGroup: "Language",
     wordmark: "Voxxai, back to top",
     easterEgg: "Yep. Still the same logo.",
-    heroKicker: "Gilian / Voxxai",
-    heroTitle: "Software Engineer & Twitch Streamer",
-    heroLead: "I build software, run my own bots, and stream as Voxxai. This is where the work and the Castle meet.",
+    heroKicker: "01 / Home",
+    heroTitle: "Software Engineer",
+    heroLead: "I build backends, auth flows, and self-hosted Linux infrastructure. I also stream online as Voxxai.",
     ctaProjects: "Projects",
-    ctaTwitch: "Twitch",
-    ctaContact: "Contact",
+    ctaAbout: "Contact",
+    ctaGithub: "GitHub",
     portraitAlt: "Vox, the blond hooded original character I use for Voxxai",
     portraitTag: "MY OC / MY ONLINE FACE",
     projectsKicker: "02 / Projects",
     projectsTitle: "What I run and build.",
-    projectsLead: "Self-hosted bots, stream overlays, and the public link hub. Open a card for the details.",
+    projectsLead: "Self-hosted bots, stream overlays, and the public link hub. Open a card for the architecture.",
     inspect: "Inspect project",
-    close: "Close",
     closeProject: "Close project details",
     privateBadge: "Private / self-hosted",
-    openLive: "Open live page",
-    streamKicker: "03 / Twitch & socials",
-    streamTitle: "Live as voxxaii.",
-    streamLead: "Where I stream and where to find me online.",
-    twitchCardTitle: "Twitch",
-    twitchCardLead: "I stream as Voxxai on twitch.tv/voxxaii.",
-    watchTwitch: "Open Twitch",
-    socialsTitle: "Socials",
-    offKicker: "04 / Off the clock",
-    offTitle: "Games, characters, music.",
-    offLead: "The interests that sit next to the code and the stream.",
-    urielTitle: "Warframe / Uriel",
-    urielLead: "Warframe is one of the games I keep coming back to. Uriel is my main. CoD, Minecraft and variety gaming get time too.",
-    urielNote: "Uriel / Warframe · Reference image, not my own Fashionframe.",
-    urielAlt: "Uriel standing in a fiery Warframe scene",
-    jinxTitle: "Arcane / Jinx",
-    jinxLead: "Jinx is my favourite character. Vox is my own character. Jinx is the favourite.",
-    jinxNote: "Jinx / Arcane · Character artwork.",
-    jinxAlt: "Jinx from Arcane, wearing a hood",
-    musicTitle: "Hardcore & uptempo",
-    musicLead: "Hardcore, frenchcore and uptempo are what I listen to most. GPF is my favourite. Krowdexx, Yoshiko and Deadly Guns are in the rotation too.",
-    musicAlt: "GPF on stage in front of a festival crowd",
-    aboutKicker: "05 / About & contact",
+    infraKicker: "03 / Infra",
+    infraTitle: "Self-hosted architecture.",
+    infraLead: "The home production server behind the bots, dashboard, and public endpoints.",
+    infraHost: "voxxai-srv-01 · Raspberry Pi 5",
+    infraHint: "Hover or select a layer to follow the path.",
+    aboutKicker: "04 / About",
     aboutTitle: "Still Gilian.",
     aboutLead: "Computer Science graduate, Hogeschool Rotterdam, 2026. I now work as a software engineer at Spaux.",
-    aboutFocus: "I focus on backends, authentication, automation, and self-hosted Linux and Docker infrastructure.",
+    pillarsTitle: "Focus",
+    timelineTitle: "Experience",
     stackTitle: "Stack",
     contactTitle: "Want to talk?",
     contactLead: "About a project, something I've built, or your own setup. Send me a message.",
     copyEmail: "Copy email",
     copied: "Copied",
     emailCopied: "Email copied",
-    github: "GitHub",
+    socialsTitle: "Socials",
     privacy: "Privacy & cookies",
     backTop: "Back to the beginning",
     dockLabel: "Section navigation",
     footerMark: "Voxxai / VOX",
     stack: ["Next.js", "TypeScript", "Laravel", "PostgreSQL", "Docker", "Linux", "Git", "Rust"],
+    pillars: [
+      { title: "Backend & APIs", lead: "Services, data flows, and the APIs that keep the bots and dashboard in sync." },
+      { title: "Auth & Security", lead: "Access control, private admin paths, and checks before anything ships." },
+      { title: "Linux & Docker Infra", lead: "Containers, tunnels, and the Pi that runs the production stack." },
+    ],
+    timeline: [
+      { title: "Spaux", meta: "Software Engineer · Present" },
+      { title: "Hogeschool Rotterdam", meta: "BSc Computer Science · 2026" },
+    ],
+    infraLayers: [
+      {
+        id: "edge",
+        kicker: "Edge & access",
+        title: "Cloudflare Tunnel and Tailscale",
+        lead: "Public traffic enters through a Cloudflare Tunnel. Private SSH and mesh access stay on Tailscale.",
+        items: ["Cloudflare Tunnel", "Tailscale"],
+      },
+      {
+        id: "runtime",
+        kicker: "Runtime",
+        title: "Six Docker containers",
+        lead: "The Pi runs the bot, dashboard, database, mesh, and relay as separate containers.",
+        items: ["voxxai-bot", "voxxai-twitch-bot", "voxxai-dashboard", "voxxai-postgres", "voxxai-tailscale", "voxxai-wolow-relay"],
+      },
+      {
+        id: "data",
+        kicker: "Data & realtime",
+        title: "PostgreSQL, SSE, EventSub",
+        lead: "State lives in PostgreSQL. The dashboard listens over SSE. Twitch events arrive through EventSub.",
+        items: ["PostgreSQL", "SSE", "Twitch EventSub"],
+      },
+      {
+        id: "delivery",
+        kicker: "Delivery",
+        title: "CI, Snyk, and Pi deploy",
+        lead: "GitHub Actions runs the checks, Snyk covers security, and a passing build deploys to the Pi.",
+        items: ["GitHub Actions CI", "Snyk security checks", "Automated Pi deploy"],
+      },
+    ],
     projects: [
       {
         id: "voxxai-bot",
         kicker: "Self-hosted / Private",
         title: "voxxai-bot & Pi 5 stack",
-        summary: "Discord and Twitch bots on a Raspberry Pi 5, with Docker, PostgreSQL, a live dashboard, EventSub, Tailscale and a Cloudflare Tunnel.",
+        summary: "Discord and Twitch automation on a Raspberry Pi 5, with Docker, PostgreSQL, and Linux.",
         description:
-          "voxxai-bot is the self-hosted Discord and Twitch stack I run for the stream. It lives on a Raspberry Pi 5 in Docker with PostgreSQL. The Pi also hosts a real-time SSE dashboard, Twitch EventSub including Kasteelmunt channel points, Tailscale, and a Cloudflare Tunnel.",
-        note: "The source stays private. The bot manages the setup. I still have to show up for the stream.",
-        tags: ["Raspberry Pi 5", "Docker", "PostgreSQL", "SSE", "EventSub", "Tailscale", "Cloudflare Tunnel"],
+          "voxxai-bot is the self-hosted Discord and Twitch stack on a Raspberry Pi 5. Docker keeps the services apart, PostgreSQL stores state, and Linux runs the host.",
+        note: "The source stays private.",
+        highlights: [
+          "The dashboard frontend is modular and receives live Server-Sent Events instead of 3-second polling.",
+          "Twitch EventSub replaced Helix polling for channel points.",
+          "Moderation is controlled per rule.",
+          "Discord and Twitch run as separate processes.",
+        ],
+        tags: ["Raspberry Pi 5", "Docker", "PostgreSQL", "SSE", "EventSub", "Linux"],
       },
       {
         id: "overlays-linktree",
-        kicker: "Stream / Public link hub",
-        title: "Overlays & Linktree",
-        summary: "Custom OBS overlays for Voxxai Castle, plus the personal link page at linktree.voxxai.dev.",
+        kicker: "Public link hub",
+        title: "Voxxai Overlays & Linktree",
+        summary: "Custom real-time browser overlays for OBS, plus the Next.js Linktree web app.",
         description:
-          "The Castle overlays are custom OBS scenes served from the same self-hosted stack. The public link hub lives at linktree.voxxai.dev and points to the portfolio, Twitch, GitHub and socials.",
+          "The overlays are custom real-time browser sources for OBS. The public link hub is a Next.js app at linktree.voxxai.dev.",
         note: "The overlay source stays private. The link page is public.",
-        tags: ["OBS", "Overlays", "Linktree", "Voxxai Castle"],
+        highlights: [
+          "OBS loads the overlays as browser sources.",
+          "The Linktree app is the public Next.js page for portfolio, Twitch, GitHub, and socials.",
+        ],
+        tags: ["OBS", "Overlays", "Next.js", "Linktree"],
         href: "https://linktree.voxxai.dev",
         hrefLabel: "Open Linktree",
       },
@@ -175,10 +200,8 @@ export const copy: Record<Locale, Copy> = {
     sections: [
       { id: "top", label: "Home" },
       { id: "projects", label: "Projects" },
-      { id: "stream", label: "Stream" },
-      { id: "offclock", label: "Off clock" },
+      { id: "infra", label: "Infra" },
       { id: "about", label: "About" },
-      { id: "contact", label: "Contact" },
     ],
   },
   nl: {
@@ -189,79 +212,111 @@ export const copy: Record<Locale, Copy> = {
     langGroup: "Taal",
     wordmark: "Voxxai, terug naar boven",
     easterEgg: "Ja. Nog steeds hetzelfde logo.",
-    heroKicker: "Gilian / Voxxai",
-    heroTitle: "Software Engineer & Twitch-streamer",
-    heroLead: "Ik bouw software, draai mijn eigen bots en stream als Voxxai. Hier komen het werk en het Kasteel samen.",
+    heroKicker: "01 / Home",
+    heroTitle: "Software Engineer",
+    heroLead: "Ik bouw backends, auth-flows en self-hosted Linux-infrastructuur. Online stream ik ook als Voxxai.",
     ctaProjects: "Projecten",
-    ctaTwitch: "Twitch",
-    ctaContact: "Contact",
+    ctaAbout: "Contact",
+    ctaGithub: "GitHub",
     portraitAlt: "Vox, het blonde original character met capuchon dat ik gebruik voor Voxxai",
     portraitTag: "MIJN OC / MIJN ONLINE GEZICHT",
     projectsKicker: "02 / Projecten",
     projectsTitle: "Wat ik draai en bouw.",
-    projectsLead: "Self-hosted bots, streamoverlays en de publieke linkhub. Open een kaart voor de details.",
+    projectsLead: "Self-hosted bots, streamoverlays en de publieke linkhub. Open een kaart voor de architectuur.",
     inspect: "Bekijk project",
-    close: "Sluiten",
     closeProject: "Projectdetails sluiten",
     privateBadge: "Privé / self-hosted",
-    openLive: "Open live pagina",
-    streamKicker: "03 / Twitch & socials",
-    streamTitle: "Live als voxxaii.",
-    streamLead: "Waar ik stream en waar je me online vindt.",
-    twitchCardTitle: "Twitch",
-    twitchCardLead: "Ik stream als Voxxai op twitch.tv/voxxaii.",
-    watchTwitch: "Open Twitch",
-    socialsTitle: "Socials",
-    offKicker: "04 / Buiten het werk",
-    offTitle: "Games, personages, muziek.",
-    offLead: "De interesses naast de code en de stream.",
-    urielTitle: "Warframe / Uriel",
-    urielLead: "Warframe is een van de games waar ik steeds naar terugkeer. Uriel is mijn main. CoD, Minecraft en andere games krijgen ook tijd.",
-    urielNote: "Uriel / Warframe · Referentiebeeld, niet mijn eigen Fashionframe.",
-    urielAlt: "Uriel in een vurige Warframe-scène",
-    jinxTitle: "Arcane / Jinx",
-    jinxLead: "Jinx is mijn favoriete personage. Vox is mijn eigen personage. Jinx is de favoriet.",
-    jinxNote: "Jinx / Arcane · Personagebeeld.",
-    jinxAlt: "Jinx uit Arcane, met een capuchon",
-    musicTitle: "Hardcore & uptempo",
-    musicLead: "Hardcore, frenchcore en uptempo luister ik het meest. GPF is mijn favoriet. Krowdexx, Yoshiko en Deadly Guns zitten ook in de rotatie.",
-    musicAlt: "GPF op het podium voor een festivalpubliek",
-    aboutKicker: "05 / Over & contact",
+    infraKicker: "03 / Infra",
+    infraTitle: "Self-hosted architectuur.",
+    infraLead: "De productie-server thuis achter de bots, het dashboard en de publieke endpoints.",
+    infraHost: "voxxai-srv-01 · Raspberry Pi 5",
+    infraHint: "Wijs een laag aan of selecteer die om het pad te volgen.",
+    aboutKicker: "04 / Over",
     aboutTitle: "Nog steeds Gilian.",
     aboutLead: "Afgestudeerd in Computer Science aan Hogeschool Rotterdam in 2026. Ik werk nu als software engineer bij Spaux.",
-    aboutFocus: "Ik richt me op backends, authenticatie, automatisering en self-hosted Linux- en Docker-infrastructuur.",
+    pillarsTitle: "Focus",
+    timelineTitle: "Ervaring",
     stackTitle: "Stack",
     contactTitle: "Zin om te praten?",
     contactLead: "Over een project, iets wat ik heb gebouwd, of je eigen setup. Stuur me een bericht.",
     copyEmail: "Kopieer e-mail",
     copied: "Gekopieerd",
     emailCopied: "E-mail gekopieerd",
-    github: "GitHub",
+    socialsTitle: "Socials",
     privacy: "Privacy & cookies",
     backTop: "Terug naar het begin",
     dockLabel: "Sectienavigatie",
     footerMark: "Voxxai / VOX",
     stack: ["Next.js", "TypeScript", "Laravel", "PostgreSQL", "Docker", "Linux", "Git", "Rust"],
+    pillars: [
+      { title: "Backend & APIs", lead: "Services, datastromen en de API’s die bots en dashboard gelijk houden." },
+      { title: "Auth & Security", lead: "Toegang, privé admin-paden en checks voordat iets live gaat." },
+      { title: "Linux & Docker Infra", lead: "Containers, tunnels en de Pi waarop de productiestack draait." },
+    ],
+    timeline: [
+      { title: "Spaux", meta: "Software Engineer · Heden" },
+      { title: "Hogeschool Rotterdam", meta: "BSc Computer Science · 2026" },
+    ],
+    infraLayers: [
+      {
+        id: "edge",
+        kicker: "Edge & toegang",
+        title: "Cloudflare Tunnel en Tailscale",
+        lead: "Publiek verkeer komt binnen via een Cloudflare Tunnel. Privé SSH en mesh blijven op Tailscale.",
+        items: ["Cloudflare Tunnel", "Tailscale"],
+      },
+      {
+        id: "runtime",
+        kicker: "Runtime",
+        title: "Zes Docker-containers",
+        lead: "De Pi draait bot, dashboard, database, mesh en relay als aparte containers.",
+        items: ["voxxai-bot", "voxxai-twitch-bot", "voxxai-dashboard", "voxxai-postgres", "voxxai-tailscale", "voxxai-wolow-relay"],
+      },
+      {
+        id: "data",
+        kicker: "Data & realtime",
+        title: "PostgreSQL, SSE, EventSub",
+        lead: "State staat in PostgreSQL. Het dashboard luistert via SSE. Twitch-events komen binnen via EventSub.",
+        items: ["PostgreSQL", "SSE", "Twitch EventSub"],
+      },
+      {
+        id: "delivery",
+        kicker: "Delivery",
+        title: "CI, Snyk en Pi-deploy",
+        lead: "GitHub Actions draait de checks, Snyk dekt security, en een geslaagde build gaat naar de Pi.",
+        items: ["GitHub Actions CI", "Snyk-securitychecks", "Automatische Pi-deploy"],
+      },
+    ],
     projects: [
       {
         id: "voxxai-bot",
         kicker: "Self-hosted / Privé",
         title: "voxxai-bot & Pi 5-stack",
-        summary: "Discord- en Twitch-bots op een Raspberry Pi 5, met Docker, PostgreSQL, een live dashboard, EventSub, Tailscale en een Cloudflare Tunnel.",
+        summary: "Discord- en Twitch-automatisering op een Raspberry Pi 5, met Docker, PostgreSQL en Linux.",
         description:
-          "voxxai-bot is de self-hosted Discord- en Twitch-stack die ik voor de stream draai. Die staat op een Raspberry Pi 5 in Docker met PostgreSQL. De Pi host ook een realtime SSE-dashboard, Twitch EventSub inclusief Kasteelmunt-channel points, Tailscale en een Cloudflare Tunnel.",
-        note: "De bron blijft privé. De bot beheert de setup. Ik moet nog steeds zelf de stream doen.",
-        tags: ["Raspberry Pi 5", "Docker", "PostgreSQL", "SSE", "EventSub", "Tailscale", "Cloudflare Tunnel"],
+          "voxxai-bot is de self-hosted Discord- en Twitch-stack op een Raspberry Pi 5. Docker houdt de services gescheiden, PostgreSQL bewaart state, en Linux draait de host.",
+        note: "De bron blijft privé.",
+        highlights: [
+          "De dashboard-frontend is modulair en krijgt live Server-Sent Events in plaats van polling elke 3 seconden.",
+          "Twitch EventSub verving Helix-polling voor channel points.",
+          "Moderatie wordt per regel ingesteld.",
+          "Discord en Twitch draaien als aparte processen.",
+        ],
+        tags: ["Raspberry Pi 5", "Docker", "PostgreSQL", "SSE", "EventSub", "Linux"],
       },
       {
         id: "overlays-linktree",
-        kicker: "Stream / Publieke linkhub",
-        title: "Overlays & Linktree",
-        summary: "Eigen OBS-overlays voor Voxxai Castle, plus de persoonlijke linkpagina op linktree.voxxai.dev.",
+        kicker: "Publieke linkhub",
+        title: "Voxxai Overlays & Linktree",
+        summary: "Eigen realtime browseroverlays voor OBS, plus de Next.js Linktree-webapp.",
         description:
-          "De Castle-overlays zijn eigen OBS-scènes vanuit dezelfde self-hosted stack. De publieke linkhub staat op linktree.voxxai.dev en wijst naar het portfolio, Twitch, GitHub en socials.",
+          "De overlays zijn eigen realtime browserbronnen voor OBS. De publieke linkhub is een Next.js-app op linktree.voxxai.dev.",
         note: "De overlaybron blijft privé. De linkpagina is publiek.",
-        tags: ["OBS", "Overlays", "Linktree", "Voxxai Castle"],
+        highlights: [
+          "OBS laadt de overlays als browserbronnen.",
+          "De Linktree-app is de publieke Next.js-pagina voor portfolio, Twitch, GitHub en socials.",
+        ],
+        tags: ["OBS", "Overlays", "Next.js", "Linktree"],
         href: "https://linktree.voxxai.dev",
         hrefLabel: "Open Linktree",
       },
@@ -269,10 +324,8 @@ export const copy: Record<Locale, Copy> = {
     sections: [
       { id: "top", label: "Home" },
       { id: "projects", label: "Projecten" },
-      { id: "stream", label: "Stream" },
-      { id: "offclock", label: "Vrij" },
+      { id: "infra", label: "Infra" },
       { id: "about", label: "Over" },
-      { id: "contact", label: "Contact" },
     ],
   },
 };

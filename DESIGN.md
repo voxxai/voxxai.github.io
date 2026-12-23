@@ -6,15 +6,13 @@ approved V3 modern dark + red/gold interactive system and a full NL / EN switch.
 
 ## Sections
 
-1. **Hero** — Gilian / Voxxai, Software Engineer & Twitch Streamer, OC portrait,
-   CTAs to projects, Twitch and contact.
+1. **Home** — Gilian / Voxxai, Software Engineer, OC portrait, CTAs to projects,
+   contact, and GitHub.
 2. **Projects** — voxxai-bot and the Pi 5 stack, plus Castle overlays and the
    public Linktree. Cards open a detail dialog. Archived school projects are gone.
-3. **Twitch & socials** — Twitch `voxxaii` and the confirmed socials.
-4. **Off the clock** — one bento row for Uriel / Warframe, Jinx / Arcane, and
-   hardcore & uptempo.
-5. **About & contact** — Computer Science graduation in 2026, Spaux, stack pills,
-   email and GitHub.
+3. **Infra** — self-hosted architecture for `voxxai-srv-01` on a Raspberry Pi 5.
+4. **About** — focus pillars, Spaux and Hogeschool Rotterdam, stack pills,
+   one contact email, and the confirmed socials.
 
 ## Brand and image rules
 
@@ -22,7 +20,7 @@ approved V3 modern dark + red/gold interactive system and a full NL / EN switch.
   muted `#a1a8b8`, Castle red `#ff1f3d`, red deep `#b0001c`, gold `#e8b84a`,
   ember `#ff5a6e`.
 - Typography: Plus Jakarta Sans for UI, JetBrains Mono for badges and tags.
-- Existing artwork stays: castle portrait, Uriel, Jinx, GPF.
+- Existing artwork stays: castle portrait.
 - No surname or hometown outside the existing privacy notice. No invented
   professional claims, activity statuses or metrics. No Spotify widgets.
 - Confirmed socials: GitHub `voxxai`, Twitch `voxxaii`, Instagram `voxxai`,
