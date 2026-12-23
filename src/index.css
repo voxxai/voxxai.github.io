@@ -600,6 +600,7 @@ img { max-width: 100%; }
 }
 .vx-pillars span,
 .vx-timeline span { color: var(--vox-muted); line-height: 1.5; }
+.vx-timeline li { gap: 0.28rem; }
 .vx-contact-socials {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

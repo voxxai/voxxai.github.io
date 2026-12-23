@@ -26,6 +26,13 @@ import {
   TiltHero,
 } from "@/components/site/primitives";
 
+function keepTimelinePhrases(role: string) {
+  return role
+    .replace(/(\d{4}) – /g, "$1\u00a0–\u00a0")
+    .replace(/ (Grade|Cijfer) 8$/, " $1\u00a08")
+    .replace(/(Sep|Feb|Jul|Jan|sep\.|feb\.|jul\.|jan\.) (\d{4})/g, "$1\u00a0$2");
+}
+
 function Wordmark() {
   const { t } = useLanguage();
   const clicks = useRef({ count: 0, last: 0 });
@@ -336,7 +343,9 @@ function HomePageContent({ year }: { year: number }) {
                 {t.timeline.map((item) => (
                   <li key={item.title}>
                     <strong>{item.title}</strong>
-                    <span>{item.meta}</span>
+                    {item.roles.map((role) => (
+                      <span key={role}>{keepTimelinePhrases(role)}</span>
+                    ))}
                   </li>
                 ))}
               </ol>

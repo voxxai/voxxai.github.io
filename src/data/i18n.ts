@@ -62,7 +62,7 @@ type Copy = {
   footerMark: string;
   stack: string[];
   pillars: { title: string; lead: string }[];
-  timeline: { title: string; meta: string }[];
+  timeline: { title: string; roles: string[] }[];
   infraNodes: { id: string; title: string; sub: string; role: string }[];
   infraScenarios: { id: "twitchSub" | "discord" | "wol" | "overlay"; label: string; trace: string[] }[];
   projects: {
@@ -118,7 +118,7 @@ export const copy: Record<Locale, Copy> = {
     aboutTitle: "Still Gilian.",
     aboutLead: "Computer Science graduate, Hogeschool Rotterdam, 2026. I now work as a software engineer at Spaux.",
     pillarsTitle: "Focus",
-    timelineTitle: "Experience",
+    timelineTitle: "Experience & Education",
     stackTitle: "Stack",
     contactTitle: "Want to talk?",
     contactLead: "About a project, something I've built, or your own setup. Send me a message.",
@@ -137,8 +137,15 @@ export const copy: Record<Locale, Copy> = {
       { title: "Linux & Docker Infra", lead: "Containers, tunnels, and the Pi that runs the production stack." },
     ],
     timeline: [
-      { title: "Spaux", meta: "Software Engineer · Present" },
-      { title: "Hogeschool Rotterdam", meta: "BSc Computer Science · 2026" },
+      {
+        title: "Spaux",
+        roles: [
+          "Software Engineer · Sep 2026 – Present",
+          "Development Intern · Feb 2026 – Jul 2026",
+        ],
+      },
+      { title: "TWD", roles: ["Software Engineering Intern · Sep 2024 – Jan 2025"] },
+      { title: "Hogeschool Rotterdam", roles: ["BSc Computer Science · 2021 – 2026 · Grade 8"] },
     ],
     infraNodes: [
       { id: "twitch", title: "Twitch", sub: "EventSub", role: "Twitch sends live channel events into the home server." },
@@ -237,7 +244,7 @@ export const copy: Record<Locale, Copy> = {
     aboutTitle: "Nog steeds Gilian.",
     aboutLead: "Afgestudeerd in Computer Science aan Hogeschool Rotterdam in 2026. Ik werk nu als software engineer bij Spaux.",
     pillarsTitle: "Focus",
-    timelineTitle: "Ervaring",
+    timelineTitle: "Ervaring & opleiding",
     stackTitle: "Stack",
     contactTitle: "Zin om te praten?",
     contactLead: "Over een project, iets wat ik heb gebouwd, of je eigen setup. Stuur me een bericht.",
@@ -256,8 +263,15 @@ export const copy: Record<Locale, Copy> = {
       { title: "Linux & Docker Infra", lead: "Containers, tunnels en de Pi waarop de productiestack draait." },
     ],
     timeline: [
-      { title: "Spaux", meta: "Software Engineer · Heden" },
-      { title: "Hogeschool Rotterdam", meta: "BSc Computer Science · 2026" },
+      {
+        title: "Spaux",
+        roles: [
+          "Software Engineer · sep. 2026 – heden",
+          "Stagiair Development · feb. 2026 – jul. 2026",
+        ],
+      },
+      { title: "TWD", roles: ["Stagiair Software Engineering · sep. 2024 – jan. 2025"] },
+      { title: "Hogeschool Rotterdam", roles: ["HBO Bachelor Informatica · 2021 – 2026 · Cijfer 8"] },
     ],
     infraNodes: [
       { id: "twitch", title: "Twitch", sub: "EventSub", role: "Twitch stuurt live kanaalevents naar de thuisserver." },

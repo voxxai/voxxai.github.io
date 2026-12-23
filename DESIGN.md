@@ -11,7 +11,7 @@ approved V3 modern dark + red/gold interactive system and a full NL / EN switch.
 2. **Projects** — voxxai-bot and the Pi 5 stack, plus Castle overlays and the
    public Linktree. Cards open a detail dialog. Archived school projects are gone.
 3. **Infra** — interactive architecture playground for the Raspberry Pi 5 home server.
-4. **About** — focus pillars, Spaux and Hogeschool Rotterdam, stack pills,
+4. **About** — focus pillars, experience and education timeline, stack pills,
    one contact email, and the confirmed socials.
 
 ## Brand and image rules
