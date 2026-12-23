@@ -200,21 +200,30 @@ export function MagneticLink({
   className = "",
   href,
   external = false,
+  strength = 0.22,
+  maxTravel,
 }: {
   children: ReactNode;
   className?: string;
   href: string;
   external?: boolean;
+  strength?: number;
+  maxTravel?: number;
 }) {
   const reduce = useReducedMotion();
   const x = useSpring(0, { stiffness: 260, damping: 18 });
   const y = useSpring(0, { stiffness: 260, damping: 18 });
 
+  function clamp(value: number) {
+    if (maxTravel == null) return value;
+    return Math.max(-maxTravel, Math.min(maxTravel, value));
+  }
+
   function onMove(event: MouseEvent<HTMLAnchorElement>) {
     if (reduce) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    x.set((event.clientX - rect.left - rect.width / 2) * 0.22);
-    y.set((event.clientY - rect.top - rect.height / 2) * 0.22);
+    x.set(clamp((event.clientX - rect.left - rect.width / 2) * strength));
+    y.set(clamp((event.clientY - rect.top - rect.height / 2) * strength));
   }
 
   function onLeave() {

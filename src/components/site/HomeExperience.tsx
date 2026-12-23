@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { ArrowDownRight, ArrowUpRight, Copy, Github, Mail, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Copy, Mail, X } from "lucide-react";
 import { locales } from "@/data/i18n";
 import { sectionIds, type SectionId } from "@/data/sections";
 import { contactEmail, socials, twitchUrl } from "@/data/socials";
 import { LanguageProvider, useLanguage } from "@/components/site/LanguageProvider";
+import { SocialIcon } from "@/components/site/SocialIcon";
 import {
   BeamBorder,
   ClickSparks,
@@ -325,8 +326,15 @@ function HomePageContent({ year }: { year: number }) {
             <div className="vx-socials vx-socials-wide">
               <p className="vx-card-kicker">{t.socialsTitle}</p>
               {socials.map((item) => (
-                <MagneticLink key={item.id} href={item.href} className="vx-social" external>
-                  {item.id === "github" ? <Github size={16} aria-hidden="true" /> : null}
+                <MagneticLink
+                  key={item.id}
+                  href={item.href}
+                  className="vx-social"
+                  external
+                  strength={0.08}
+                  maxTravel={4}
+                >
+                  <SocialIcon id={item.id} />
                   {item.label}
                 </MagneticLink>
               ))}
@@ -404,8 +412,8 @@ function HomePageContent({ year }: { year: number }) {
                   </MagneticButton>
                 </div>
                 <div className="vx-socials">
-                  <MagneticLink href="https://github.com/voxxai" className="vx-social" external>
-                    <Github size={16} aria-hidden="true" />
+                  <MagneticLink href="https://github.com/voxxai" className="vx-social" external strength={0.08} maxTravel={4}>
+                    <SocialIcon id="github" />
                     {t.github}
                   </MagneticLink>
                   <a className="vx-social" href={`mailto:${contactEmail}`}>
