@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { ArrowDownRight, ArrowUpRight, Copy, X } from "lucide-react";
-import { locales } from "@/data/i18n";
+import { locales, type Locale } from "@/data/i18n";
 import { sectionIds, type SectionId } from "@/data/sections";
 import { contactEmail, socials } from "@/data/socials";
 import { LanguageProvider, useLanguage } from "@/components/site/LanguageProvider";
@@ -70,28 +70,46 @@ function Wordmark() {
   );
 }
 
-function LanguageSwitch() {
+function LanguageSwitch({
+  motionEnabled,
+  onSwitch,
+}: {
+  motionEnabled: boolean;
+  onSwitch: (locale: Locale) => void;
+}) {
   const { locale, setLocale, t } = useLanguage();
-  const reduce = useReducedMotion();
+  const animate = motionEnabled;
+  const [pulse, setPulse] = useState<"en" | "nl" | null>(null);
+
+  function choose(next: Locale) {
+    if (next === locale) return;
+    setLocale(next);
+    onSwitch(next);
+    if (!animate) return;
+    setPulse(next);
+    window.setTimeout(() => setPulse((current) => (current === next ? null : current)), 280);
+  }
 
   return (
-    <div className="vx-lang" role="group" aria-label={t.langGroup}>
+    <div className={`vx-lang${pulse ? ` is-pulse-${pulse}` : ""}`} role="group" aria-label={t.langGroup}>
       {locales.map((item) => (
-        <button
+        <motion.button
           key={item}
           type="button"
           aria-pressed={locale === item}
-          onClick={() => setLocale(item)}
+          onClick={() => choose(item)}
+          whileTap={animate ? { scale: 0.94 } : undefined}
+          transition={animate ? SPRING : { duration: 0 }}
         >
           {locale === item ? (
             <motion.span
               className="vx-lang-pill"
               layoutId="lang-pill"
-              transition={reduce ? { duration: 0 } : SPRING}
+              transition={animate ? SPRING : { duration: 0 }}
             />
           ) : null}
           {item.toUpperCase()}
-        </button>
+        </motion.button>
       ))}
     </div>
   );
@@ -103,7 +121,20 @@ function HomePageContent({ year }: { year: number }) {
   const [active, setActive] = useState<SectionId>("top");
   const [scrolled, setScrolled] = useState(false);
   const [motionOn, setMotionOn] = useState(true);
+  const [langShift, setLangShift] = useState<"en" | "nl" | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
+  const shiftTimer = useRef(0);
+  const motionLive = motionOn && !reduce;
+
+  function beginLangShift(next: Locale) {
+    window.clearTimeout(shiftTimer.current);
+    if (!motionLive) {
+      setLangShift(null);
+      return;
+    }
+    setLangShift(next);
+    shiftTimer.current = window.setTimeout(() => setLangShift(null), 360);
+  }
   const [copied, setCopied] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const detail = t.projects.find((project) => project.id === detailId) ?? null;
@@ -162,10 +193,14 @@ function HomePageContent({ year }: { year: number }) {
   }
 
   return (
-    <div className={`vx-site${motionOn ? "" : " is-still"}`} lang={locale}>
+    <div
+      className={`vx-site${motionOn ? "" : " is-still"}${langShift ? ` is-lang-shift is-lang-${langShift}` : ""}`}
+      lang={locale}
+    >
       <div className="vx-aurora" aria-hidden="true" />
       <EmberField enabled={motionOn} />
       <ClickSparks enabled={motionOn} />
+      {langShift ? <span className={`vx-lang-sweep is-${langShift}`} aria-hidden="true" /> : null}
 
       <a className="vx-skip" href="#projects">
         {t.skip}
@@ -174,7 +209,7 @@ function HomePageContent({ year }: { year: number }) {
       <header className={`vx-header${scrolled ? " is-scrolled" : ""}`}>
         <Wordmark />
         <div className="vx-header-meta">
-          <LanguageSwitch />
+          <LanguageSwitch motionEnabled={motionLive} onSwitch={beginLangShift} />
           <span className="vx-status-pill">
             <PulseDot />
             Gilian / Voxxai
@@ -183,7 +218,15 @@ function HomePageContent({ year }: { year: number }) {
             type="button"
             className="vx-chip"
             aria-pressed={!motionOn}
-            onClick={() => setMotionOn((value) => !value)}
+            onClick={() => {
+              setMotionOn((value) => {
+                if (value) {
+                  window.clearTimeout(shiftTimer.current);
+                  setLangShift(null);
+                }
+                return !value;
+              });
+            }}
           >
             {motionOn ? t.pauseMotion : t.playMotion}
           </button>
@@ -196,7 +239,7 @@ function HomePageContent({ year }: { year: number }) {
             <Reveal className="vx-hero-copy">
               <p className="vx-kicker">{t.heroKicker}</p>
               <h1 id="intro-title">
-                <ScrambleText text={t.heroTitle} />
+                <ScrambleText text={t.heroTitle} enabled={motionLive} />
               </h1>
               <p className="vx-lead">{t.heroLead}</p>
               <div className="vx-actions">
@@ -236,7 +279,9 @@ function HomePageContent({ year }: { year: number }) {
             <Reveal className="vx-section-head">
               <div>
                 <p className="vx-kicker">{t.projectsKicker}</p>
-                <h2 id="projects-title">{t.projectsTitle}</h2>
+                <h2 id="projects-title">
+                  <ScrambleText text={t.projectsTitle} enabled={motionLive} />
+                </h2>
               </div>
               <p>{t.projectsLead}</p>
             </Reveal>
@@ -315,7 +360,9 @@ function HomePageContent({ year }: { year: number }) {
             <Reveal className="vx-section-head">
               <div>
                 <p className="vx-kicker">{t.infraKicker}</p>
-                <h2 id="infra-title">{t.infraTitle}</h2>
+                <h2 id="infra-title">
+                  <ScrambleText text={t.infraTitle} enabled={motionLive} />
+                </h2>
               </div>
               <p>{t.infraLead}</p>
             </Reveal>
@@ -327,7 +374,9 @@ function HomePageContent({ year }: { year: number }) {
           <div className="vx-shell vx-about-grid">
             <Reveal>
               <p className="vx-kicker">{t.aboutKicker}</p>
-              <h2 id="about-title">{t.aboutTitle}</h2>
+              <h2 id="about-title">
+                <ScrambleText text={t.aboutTitle} enabled={motionLive} />
+              </h2>
               <p className="vx-lead">{t.aboutLead}</p>
               <p className="vx-card-kicker vx-stack-label">{t.pillarsTitle}</p>
               <ul className="vx-pillars">

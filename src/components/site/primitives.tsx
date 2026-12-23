@@ -16,16 +16,25 @@ export function ShinyText({ children, className = "" }: { children: ReactNode; c
   return <span className={`vx-shiny ${className}`}>{children}</span>;
 }
 
-export function ScrambleText({ text, className = "" }: { text: string; className?: string }) {
+export function ScrambleText({
+  text,
+  className = "",
+  enabled = true,
+}: {
+  text: string;
+  className?: string;
+  enabled?: boolean;
+}) {
   const reduce = useReducedMotion();
+  const motionOn = enabled && !reduce;
   const [display, setDisplay] = useState(text);
 
   useEffect(() => {
-    if (reduce) return;
+    if (!motionOn) return;
     const glyphs = "VOXXAICASTLE0123456789";
     let frame = 0;
-    const total = 16;
-    const timer = window.setInterval(() => {
+    const total = 12;
+    const tick = () => {
       frame += 1;
       setDisplay(
         text
@@ -37,18 +46,20 @@ export function ScrambleText({ text, className = "" }: { text: string; className
           })
           .join(""),
       );
-      if (frame >= total) {
-        window.clearInterval(timer);
-        setDisplay(text);
-      }
-    }, 28);
-    return () => window.clearInterval(timer);
-  }, [reduce, text]);
+      if (frame >= total) window.clearInterval(timer);
+    };
+    const timer = window.setInterval(tick, 24);
+    const start = window.setTimeout(tick, 0);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(start);
+    };
+  }, [motionOn, text]);
 
   return (
     <span className={className}>
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{reduce ? text : display}</span>
+      <span aria-hidden="true">{motionOn ? display : text}</span>
     </span>
   );
 }
